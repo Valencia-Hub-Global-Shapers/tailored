@@ -1,12 +1,14 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
+import { after } from 'next/server';
 import { one, sql } from '@/lib/db';
 import {
   DAILY_SIZE, TRAIN_SIZE, issueNumber, scoreAnswer, todayUtc,
   type Confidence, type Guess, type Mode, type Technique,
 } from '@/lib/domain';
 import {
-  contentMode, dailySet, pickStreakItem, pickTraining, toPublic, type PublicItem,
+  STREAK_LOW, contentMode, dailySet, pickStreakItem, pickTraining, prepareStreak, refillStreak,
+  streakStock, toPublic, type PublicItem,
 } from '@/lib/content';
 import type { Participant } from '@/lib/players';
 import { standing, type Standing } from '@/lib/standing';
@@ -62,7 +64,7 @@ async function getRun(runId: string): Promise<RunRow | null> {
   return { ...row, day: row.day ? new Date(row.day).toISOString().slice(0, 10) : null };
 }
 
-export async function startRun(p: Participant, mode: Mode, byokKey?: string): Promise<StartResult> {
+export async function startRun(p: Participant, mode: Mode): Promise<StartResult> {
   const demo = contentMode() === 'demo';
   if (mode === 'daily') {
     const day = todayUtc();
@@ -103,7 +105,7 @@ export async function startRun(p: Participant, mode: Mode, byokKey?: string): Pr
   if (mode === 'train') {
     let picked;
     try {
-      picked = await pickTraining(p, TRAIN_SIZE, byokKey);
+      picked = await pickTraining(p, TRAIN_SIZE);
     } catch {
       throw new GameError('ai_failed');
     }
@@ -111,9 +113,9 @@ export async function startRun(p: Participant, mode: Mode, byokKey?: string): Pr
     const runId = randomUUID();
     const ids = picked.map((c) => c.id);
     await sql(
-      `insert into runs (id, participant_id, mode, locale, country, item_ids, byok)
-       values ($1, $2, 'train', $3, $4, $5, $6)`,
-      [runId, p.id, p.locale, p.country, ids, Boolean(byokKey)],
+      `insert into runs (id, participant_id, mode, locale, country, item_ids)
+       values ($1, $2, 'train', $3, $4, $5)`,
+      [runId, p.id, p.locale, p.country, ids],
     );
     return {
       runId, mode, items: picked.map(toPublic), total: ids.length, position: 0,
@@ -121,6 +123,7 @@ export async function startRun(p: Participant, mode: Mode, byokKey?: string): Pr
     };
   }
 
+  await prepareStreak(p);
   const first = await pickStreakItem(p, 0, []);
   if (!first) throw new GameError('no_content');
   const runId = randomUUID();
@@ -212,6 +215,12 @@ export async function answer(opts: {
       if (candidate) {
         itemIds = [...run.item_ids, candidate.id];
         next = toPublic(candidate);
+        // Refill in the background before the player runs out: the next
+        // batch of 10 is ready long before it is needed.
+        const player = opts.participant;
+        if ((await streakStock(player, itemIds)) < STREAK_LOW) {
+          after(() => refillStreak(player).catch(() => undefined));
+        }
       } else {
         finished = true;
       }

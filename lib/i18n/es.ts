@@ -310,7 +310,7 @@ export const es: Dict = {
       },
       {
         title: 'Gratis, y seguirá siéndolo',
-        text: 'Sin anuncios, sin píxeles de seguimiento, sin vender datos. Si quieres bulos ilimitados y totalmente personales, usa tu propia clave de Gemini.',
+        text: 'Sin anuncios, sin píxeles de seguimiento, sin vender datos.',
       },
     ],
     originEyebrow: 'Hecho en Valencia',
@@ -336,10 +336,6 @@ export const es: Dict = {
       {
         q: '¿Es político?',
         a: 'La desinformación suele ser política, así que el juego también lo es, en todas las direcciones. Los bulos apuntan a temas, no a bandos, y nunca a personas reales.',
-      },
-      {
-        q: '¿Puedo usar mi propia clave de IA?',
-        a: 'Sí. Pega una clave gratuita de Gemini en la página Tú y el Entrenamiento a Medida escribirá bulos nuevos solo para ti, con tu perfil completo. La clave se queda en tu navegador y solo viaja con tus propias peticiones; nunca la guardamos en nuestros servidores.',
       },
     ],
     finalTitle: 'Un minuto al día. Una mentira menos que te siente bien.',
@@ -474,14 +470,6 @@ export const es: Dict = {
     byTechniqueHelp: 'Cuántos bulos cazaste de cada técnica. Las de arriba son las que más te la cuelan.',
     weakSpot: 'Tu punto débil',
     profile: 'Tus medidas',
-    byok: {
-      title: 'Tu propia clave de Gemini',
-      text: 'Opcional. Con una clave gratuita de Google AI Studio, el Entrenamiento a Medida escribe bulos nuevos solo para ti, con tu perfil completo. La clave se queda en este navegador y solo viaja con tus propias peticiones. Nunca la guardamos.',
-      placeholder: 'Pega tu clave de API de Gemini',
-      saved: 'Clave guardada en este navegador',
-      remove: 'Quitar clave',
-      get: 'Conseguir una clave gratis',
-    },
     delete: {
       title: 'Empezar de cero y borrar mis datos',
       text: 'Elimina tus respuestas y tu perfil de nuestros servidores y limpia este navegador.',
@@ -508,7 +496,6 @@ export const es: Dict = {
       'Guardamos tu franja de edad, país, región opcional, intereses, canales de información opcionales y tus respuestas. No guardamos en nuestra base de datos tu nombre, email, ubicación precisa ni dirección IP.',
       'Usamos tu perfil para elegir y escribir titulares para ti, para mostrarte tu posición y para publicar investigación agregada y anónima sobre qué técnicas engañan a qué grupos.',
       'Para escribir bulos enviamos a Google Gemini solo un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador.',
-      'Si añades tu propia clave de Gemini, se queda en tu navegador y solo viaja con tus propias peticiones. Nunca se guarda en nuestros servidores.',
       'Puedes borrar todos tus datos en cualquier momento desde la página Tú.',
     ],
   },

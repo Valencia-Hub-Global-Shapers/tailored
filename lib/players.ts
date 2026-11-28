@@ -80,6 +80,5 @@ export async function getParticipant(id: string): Promise<Participant | null> {
 }
 
 export async function deleteParticipant(id: string): Promise<void> {
-  await sql(`delete from items where owner_id = $1`, [id]);
   await sql(`delete from participants where id = $1`, [id]);
 }

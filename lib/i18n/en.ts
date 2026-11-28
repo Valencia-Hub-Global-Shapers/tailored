@@ -308,7 +308,7 @@ export const en = {
       },
       {
         title: 'Free, and it stays free',
-        text: 'No ads, no tracking pixels, no data sold. Bring your own Gemini key if you want unlimited, fully personal fakes.',
+        text: 'No ads, no tracking pixels, no data sold.',
       },
     ],
     originEyebrow: 'Made in Valencia',
@@ -334,10 +334,6 @@ export const en = {
       {
         q: 'Is it political?',
         a: 'Disinformation is often political, so the game is too, in every direction. Fakes target topics, not sides, and never real people.',
-      },
-      {
-        q: 'Can I use my own AI key?',
-        a: 'Yes. Paste a free Gemini key on the You page and Tailored Training writes fresh fakes just for you, using your full profile. The key stays in your browser and is sent only with your own requests, never stored on our servers.',
       },
     ],
     finalTitle: 'One minute a day. One less lie that fits.',
@@ -472,14 +468,6 @@ export const en = {
     byTechniqueHelp: 'How many fakes you caught with each technique. The ones at the top are the ones that get you.',
     weakSpot: 'Your weak spot',
     profile: 'Your measurements',
-    byok: {
-      title: 'Your own Gemini key',
-      text: 'Optional. With a free key from Google AI Studio, Tailored Training writes fresh fakes just for you, using your full profile. The key stays in this browser and is sent only with your own requests. We never store it.',
-      placeholder: 'Paste your Gemini API key',
-      saved: 'Key saved in this browser',
-      remove: 'Remove key',
-      get: 'Get a free key',
-    },
     delete: {
       title: 'Start over and delete my data',
       text: 'Removes your answers and profile from our servers and clears this browser.',
@@ -506,7 +494,6 @@ export const en = {
       'We store your age group, country, optional region, interests, optional news channels and your answers. We do not collect your name, email, precise location or IP address in our database.',
       'Your profile is used to choose and write headlines for you, to show where you stand and to publish aggregate, anonymous research on which techniques fool which groups.',
       'To write fakes we send Google Gemini only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier.',
-      'If you add your own Gemini key it stays in your browser and travels only with your own requests. It is never stored on our servers.',
       'You can delete all your data at any time from the You page.',
     ],
   },

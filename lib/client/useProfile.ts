@@ -29,7 +29,7 @@ export function useProfile(locale: string): LocalProfile | null {
 // Calls the API as the current player, re-registering the profile once if
 // the server no longer knows it (for example after a database reset).
 export async function playerApi<T>(
-  path: string, opts: { method?: string; body?: unknown; withKey?: boolean } = {},
+  path: string, opts: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   try {
     return await api<T>(path, opts);

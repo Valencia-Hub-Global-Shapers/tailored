@@ -3,17 +3,39 @@ import { randomUUID } from 'node:crypto';
 import { one, sql } from '@/lib/db';
 import type { AgeBand, Locale, Topic } from '@/lib/domain';
 import { countryName, regionName } from '@/lib/geo';
-import { generateFakes, modelName, serverKey } from '@/lib/ai/gemini';
+import { generateBatch, serverKey } from '@/lib/ai/gemini';
+import type { TopicRequest } from '@/lib/ai/prompt';
 import { fetchHeadlines } from '@/lib/news/rss';
 import { topicLabel } from '@/lib/i18n';
 import { DEMO_ITEMS } from '@/lib/demo';
 import { hashString, seededRandom, shuffle } from '@/lib/random';
 
+/*
+ * Content strategy, tuned for a free Gemini quota:
+ *
+ * - Nothing is generated for countries or topics nobody plays. Every batch
+ *   is triggered by a real player and then shared with everyone in the same
+ *   country and language for the rest of the day (and reused for 3 days).
+ * - One request covers several topics at once (a training round needs one
+ *   call at most; a Sudden Death refill of 10 fakes is one call).
+ * - A per-topic daily cap and a global daily budget (lib/ai/gemini.ts)
+ *   bound the number of calls no matter how many people play.
+ * - When the budget is spent or the API fails, older fakes (up to 14 days)
+ *   are served instead of failing.
+ * - Real headlines come from RSS, which is free; each feed is fetched at
+ *   most every few hours per country, language and topic.
+ */
+
 export type PoolTopic = Topic | 'top' | `local:${string}`;
 
 const FRESH_HOURS = 72;
-const REAL_TARGET = 10;
-const FAKE_BATCH = 6;
+const STALE_HOURS = 24 * 14;
+const REAL_REFRESH_SECONDS = 3 * 3600;
+const PER_TOPIC = 4;
+const DAILY_TOPIC_CAP = 16;
+export const STREAK_BATCH = 10;
+export const STREAK_LOW = 5;
+const NOBODY = '00000000-0000-0000-0000-000000000000';
 
 export interface Segment {
   locale: Locale;
@@ -21,9 +43,34 @@ export interface Segment {
   region?: string | null;
 }
 
+export interface PlayerContext {
+  id: string;
+  locale: Locale;
+  country: string;
+  region: string | null;
+  age_band: AgeBand;
+  interests: string[];
+  sources: string[];
+}
+
+export function contentMode(): 'live' | 'demo' {
+  return serverKey() ? 'live' : 'demo';
+}
+
+const isDemo = () => contentMode() === 'demo';
+
 export function poolTopic(topic: Topic, seg: Segment): PoolTopic {
   if (topic === 'local') return seg.region ? `local:${seg.region}` : 'local:country';
   return topic;
+}
+
+function segOf(p: PlayerContext): Segment {
+  return { locale: p.locale, country: p.country, region: p.region };
+}
+
+function interestTopics(p: PlayerContext, n: number): PoolTopic[] {
+  const topics = (p.interests.length ? p.interests : ['politics', 'economy', 'health']) as Topic[];
+  return shuffle(topics).slice(0, n).map((t) => poolTopic(t, segOf(p)));
 }
 
 async function acquire(key: string, seconds: number): Promise<boolean> {
@@ -37,33 +84,21 @@ async function acquire(key: string, seconds: number): Promise<boolean> {
   return row !== null;
 }
 
-function isDemo(): boolean {
-  return !serverKey();
-}
-
-export function contentMode(): 'live' | 'demo' {
-  return isDemo() ? 'demo' : 'live';
-}
-
 let demoSeeded = false;
 
 async function seedDemo(): Promise<void> {
   if (demoSeeded) return;
-  const existing = await one<{ n: number }>(
-    `select count(*)::int as n from items where model = 'demo'`,
-  );
-  if (!existing || existing.n === 0) {
+  const existing = await one<{ n: number }>(`select count(*)::int as n from items where model = 'demo'`);
+  if (!existing?.n) {
     for (const item of DEMO_ITEMS) {
-      const hoursAgo = 2 + (hashString(item.headline) % 40);
       await sql(
         `insert into items (id, kind, locale, country, topic, headline, source_name,
           source_url, published_at, technique, explanation, appeal, tells, verify, model)
          values ($1, $2, $3, 'ZZ', $4, $5, $6, $7, now() - make_interval(hours => $8),
-          $9, $10, $11, $12, $13, 'demo')
-         on conflict do nothing`,
+          $9, $10, $11, $12, $13, 'demo')`,
         [
           randomUUID(), item.kind, item.locale, item.topic, item.headline,
-          item.sourceName ?? null, item.sourceUrl ?? null, hoursAgo,
+          item.sourceName ?? null, item.sourceUrl ?? null, 2 + (hashString(item.headline) % 40),
           item.technique ?? null, item.explanation ?? null, item.appeal ?? null,
           item.tells ?? [], item.verify ?? null,
         ],
@@ -73,36 +108,14 @@ async function seedDemo(): Promise<void> {
   demoSeeded = true;
 }
 
-async function countPool(
-  seg: Segment, topic: PoolTopic, kind: 'real' | 'fake', ageBand?: AgeBand | null,
-  ownerId?: string,
-): Promise<number> {
-  const params: unknown[] = [seg.locale, seg.country, topic, kind, FRESH_HOURS];
-  let extra = ' and owner_id is null';
-  if (ownerId) {
-    params.push(ownerId);
-    extra = ` and owner_id = $${params.length}`;
-  }
-  if (kind === 'fake' && ageBand !== undefined) {
-    params.push(ageBand);
-    extra += ` and age_band is not distinct from $${params.length}`;
-  }
-  const row = await one<{ n: number }>(
-    `select count(*)::int as n from items
-     where locale = $1 and country = $2 and topic = $3 and kind = $4
-       and created_at > now() - make_interval(hours => $5)${extra}`,
-    params,
-  );
-  return row?.n ?? 0;
-}
+/* ---------- Real headlines (RSS, free) ---------- */
 
 export async function ensureReal(seg: Segment, topic: PoolTopic): Promise<void> {
-  if ((await countPool(seg, topic, 'real')) >= REAL_TARGET) return;
-  const key = `real:${seg.locale}:${seg.country}:${topic}`;
-  if (!(await acquire(key, 1800))) return;
+  if (isDemo()) return;
+  // Refetch a feed at most every few hours, and only when someone plays it.
+  if (!(await acquire(`real:${seg.locale}:${seg.country}:${topic}`, REAL_REFRESH_SECONDS))) return;
   const feedTopic = topic.startsWith('local:') ? 'local' : (topic as Topic | 'top');
-  const region = topic.startsWith('local:') && topic !== 'local:country'
-    ? topic.slice(6) : seg.region;
+  const region = topic.startsWith('local:') && topic !== 'local:country' ? topic.slice(6) : seg.region;
   try {
     const headlines = await fetchHeadlines({
       locale: seg.locale, country: seg.country, topic: feedTopic, region,
@@ -118,11 +131,11 @@ export async function ensureReal(seg: Segment, topic: PoolTopic): Promise<void> 
       );
     }
   } catch (error) {
-    console.error('[content] news feed failed', key, error);
+    console.error('[content] news feed failed', seg, topic, error);
   }
 }
 
-async function realExamples(seg: Segment, topic: PoolTopic, n = 10): Promise<string[]> {
+async function realExamples(seg: Segment, topic: PoolTopic, n = 8): Promise<string[]> {
   const rows = await sql<{ headline: string }>(
     `select headline from items
      where kind = 'real' and locale = $1 and country = $2 and topic = $3
@@ -132,69 +145,122 @@ async function realExamples(seg: Segment, topic: PoolTopic, n = 10): Promise<str
   return rows.map((r) => r.headline);
 }
 
+/* ---------- Fakes (Gemini, budgeted) ---------- */
+
+async function unseenFakes(
+  seg: Segment, topics: PoolTopic[] | null, participantId: string, hours = FRESH_HOURS,
+): Promise<Map<string, number>> {
+  const params: unknown[] = [seg.locale, seg.country, participantId, hours];
+  let filter = '';
+  if (topics) filter = ` and i.topic = any($${params.push(topics)})`;
+  const rows = await sql<{ topic: string; n: number }>(
+    `select i.topic, count(*)::int as n from items i
+     where i.kind = 'fake' and i.locale = $1 and i.country = $2
+       and i.created_at > now() - make_interval(hours => $4)${filter}
+       and not exists (select 1 from answers a where a.item_id = i.id and a.participant_id = $3)
+     group by i.topic`,
+    params,
+  );
+  return new Map(rows.map((r) => [r.topic, r.n]));
+}
+
+async function generatedToday(seg: Segment, topics: PoolTopic[]): Promise<Map<string, number>> {
+  const rows = await sql<{ topic: string; n: number }>(
+    `select topic, count(*)::int as n from items
+     where kind = 'fake' and locale = $1 and country = $2 and topic = any($3)
+       and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'
+     group by topic`,
+    [seg.locale, seg.country, topics],
+  );
+  return new Map(rows.map((r) => [r.topic, r.n]));
+}
+
+function labelFor(seg: Segment, topic: PoolTopic): string {
+  if (topic === 'top') return seg.locale === 'es' ? 'la actualidad del día' : "today's top stories";
+  if (topic.startsWith('local:')) {
+    const place = topic === 'local:country'
+      ? countryName(seg.country, seg.locale)
+      : regionName(seg.country, topic.slice(6)) ?? countryName(seg.country, seg.locale);
+    return `${topicLabel(seg.locale, 'local')}: ${place}`;
+  }
+  return topicLabel(seg.locale, topic as Topic);
+}
+
+/**
+ * Makes sure the player has at least `need` unseen fakes per topic. Topics
+ * that are short are generated together in ONE request, and only if that
+ * topic has not hit its daily cap for the country.
+ */
 export async function ensureFakes(opts: {
   seg: Segment;
-  topic: PoolTopic;
-  ageBand: AgeBand | null;
+  topics: PoolTopic[];
   need: number;
-  byok?: { apiKey: string; ownerId: string; interests: string[]; sources: string[] };
+  participantId?: string;
+  focusAge?: AgeBand | null;
+  perTopic?: number;
+  freshHours?: number;
 }): Promise<void> {
-  const { seg, topic, ageBand, byok } = opts;
-  const apiKey = byok?.apiKey ?? serverKey();
-  if (!apiKey) return;
-  const have = await countPool(seg, topic, 'fake', ageBand, byok?.ownerId);
-  if (have >= opts.need) return;
+  if (isDemo() || !opts.topics.length) return;
+  const seg = opts.seg;
+  const pid = opts.participantId ?? NOBODY;
+  const [unseen, today] = await Promise.all([
+    unseenFakes(seg, opts.topics, pid, opts.freshHours),
+    generatedToday(seg, opts.topics),
+  ]);
+  const short = opts.topics.filter((t) => (unseen.get(t) ?? 0) < opts.need
+    && (today.get(t) ?? 0) < DAILY_TOPIC_CAP);
+  if (!short.length) return;
 
-  const key = `fake:${seg.locale}:${seg.country}:${topic}:${ageBand ?? '*'}:${byok?.ownerId ?? 'shared'}`;
+  const key = `fake:${seg.locale}:${seg.country}:${[...short].sort().join(',')}`;
   if (!(await acquire(key, 90))) {
-    // Someone else is generating this segment; wait for their batch.
-    for (let i = 0; i < 10; i++) {
+    // Another request is already generating this batch: wait for it.
+    for (let i = 0; i < 12; i++) {
       await new Promise((r) => setTimeout(r, 1500));
-      if ((await countPool(seg, topic, 'fake', ageBand, byok?.ownerId)) >= opts.need) return;
+      const now = await unseenFakes(seg, short, pid, opts.freshHours);
+      if (short.every((t) => (now.get(t) ?? 0) >= opts.need)) return;
     }
     return;
   }
+
   try {
-    const examples = await realExamples(seg, topic);
-    if (examples.length < 3) return;
-    const label = topic === 'top'
-      ? (seg.locale === 'es' ? 'la actualidad del día' : "today's top stories")
-      : topic.startsWith('local:')
-        ? `${topicLabel(seg.locale, 'local')}: ${topic === 'local:country'
-          ? countryName(seg.country, seg.locale)
-          : regionName(seg.country, topic.slice(6)) ?? ''}`
-        : topicLabel(seg.locale, topic as Topic);
-    const fakes = await generateFakes({
-      apiKey,
-      profile: {
-        locale: seg.locale,
-        country: seg.country,
-        countryName: countryName(seg.country, 'en'),
-        regionName: seg.region ? regionName(seg.country, seg.region) : undefined,
-        ageBand,
-        interests: byok?.interests,
-        sources: byok?.sources,
-      },
-      topicLabel: label,
-      examples,
-      count: Math.max(FAKE_BATCH, opts.need - have),
+    const requests: TopicRequest[] = [];
+    for (const topic of short) {
+      const examples = await realExamples(seg, topic);
+      if (examples.length >= 3) {
+        requests.push({
+          key: topic, label: labelFor(seg, topic), examples,
+          count: opts.perTopic ?? PER_TOPIC,
+        });
+      }
+    }
+    if (!requests.length) return;
+    const drafts = await generateBatch({
+      locale: seg.locale,
+      country: seg.country,
+      countryName: countryName(seg.country, 'en'),
+      regionName: seg.region ? regionName(seg.country, seg.region) : undefined,
+      topics: requests,
+      focusAge: opts.focusAge ?? null,
     });
-    for (const f of fakes) {
-      const hoursAgo = 1 + Math.floor(Math.random() * 40);
+    for (const f of drafts) {
       await sql(
-        `insert into items (id, kind, locale, country, topic, age_band, owner_id, headline,
-          published_at, technique, explanation, appeal, tells, model)
-         values ($1, 'fake', $2, $3, $4, $5, $6, $7, now() - make_interval(hours => $8),
-          $9, $10, $11, $12, $13)`,
-        [randomUUID(), seg.locale, seg.country, topic, ageBand, byok?.ownerId ?? null,
-          f.headline, hoursAgo, f.technique, f.explanation, f.appeal, f.tells, modelName()],
+        `insert into items (id, kind, locale, country, topic, age_band, headline, published_at,
+          technique, explanation, appeal, tells, model)
+         values ($1, 'fake', $2, $3, $4, $5, $6, now() - make_interval(hours => $7),
+          $8, $9, $10, $11, $12)`,
+        [randomUUID(), seg.locale, seg.country, f.topic, f.audience, f.headline,
+          1 + Math.floor(Math.random() * 40), f.technique, f.explanation, f.appeal, f.tells, f.model],
       );
     }
   } catch (error) {
-    console.error('[content] generation failed', key, error);
-    if (byok) throw error;
+    // Budget spent or API down: callers fall back to older fakes.
+    console.error('[content] generation skipped', key, error instanceof Error ? error.message : error);
+  } finally {
+    await sql(`delete from gen_locks where key = $1`, [key]);
   }
 }
+
+/* ---------- Selection ---------- */
 
 export interface PublicItem {
   id: string;
@@ -208,6 +274,7 @@ interface Candidate {
   kind: 'real' | 'fake';
   headline: string;
   topic: string;
+  age_band: string | null;
   published_at: string;
   accuracy: number | null;
 }
@@ -217,9 +284,9 @@ async function candidates(opts: {
   topics: PoolTopic[] | null;
   kind: 'real' | 'fake';
   participantId: string;
-  ageBand?: AgeBand | null;
-  ownerId?: string;
+  hours?: number;
   limit: number;
+  exclude?: string[];
 }): Promise<Candidate[]> {
   const demo = isDemo();
   const params: unknown[] = [opts.seg.locale, opts.kind, opts.participantId];
@@ -229,6 +296,7 @@ async function candidates(opts: {
     where += ` and i.country in ('ZZ', $${params.push(opts.seg.country)})`;
   } else {
     where += ` and i.country = $${params.push(opts.seg.country)} and i.model <> 'demo'`;
+    where += ` and i.created_at > now() - make_interval(hours => $${params.push(opts.hours ?? FRESH_HOURS)})`;
   }
   if (opts.topics) {
     const topics = demo
@@ -236,24 +304,37 @@ async function candidates(opts: {
       : opts.topics;
     where += ` and i.topic = any($${params.push(topics)})`;
   }
-  if (opts.ownerId) {
-    where += ` and (i.owner_id is null or i.owner_id = $${params.push(opts.ownerId)})`;
-  } else {
-    where += ' and i.owner_id is null';
-  }
-  if (opts.kind === 'fake' && opts.ageBand && !demo) {
-    where += ` and (i.age_band is null or i.age_band = $${params.push(opts.ageBand)})`;
-  }
+  if (opts.exclude?.length) where += ` and not (i.id = any($${params.push(opts.exclude)}))`;
   params.push(opts.limit);
   return sql<Candidate>(
-    `select i.id, i.kind, i.headline, i.topic, i.published_at,
+    `select i.id, i.kind, i.headline, i.topic, i.age_band, i.published_at,
        (select avg(case when a.correct then 1.0 else 0.0 end)
           from answers a where a.item_id = i.id) as accuracy
      from items i where ${where}
-     order by ${opts.ownerId ? 'i.owner_id is null, ' : ''}i.created_at desc
+     order by i.created_at desc
      limit $${params.length}`,
     params,
   );
+}
+
+// Fakes aimed at the player's age group first, then the rest.
+function byAudience(items: Candidate[], age: AgeBand): Candidate[] {
+  const mine = items.filter((c) => c.age_band === age);
+  const rest = items.filter((c) => c.age_band !== age);
+  return [...shuffle(mine), ...shuffle(rest)];
+}
+
+// Fresh fakes first; if the pool is dry (budget spent), older ones.
+async function fakesWithFallback(
+  seg: Segment, topics: PoolTopic[] | null, pid: string, limit: number, exclude?: string[],
+): Promise<Candidate[]> {
+  const fresh = await candidates({ seg, topics, kind: 'fake', participantId: pid, limit, exclude });
+  if (fresh.length >= Math.min(limit, 3) || isDemo()) return fresh;
+  const old = await candidates({
+    seg, topics: null, kind: 'fake', participantId: pid, hours: STALE_HOURS, limit, exclude,
+  });
+  const seen = new Set(fresh.map((c) => c.id));
+  return [...fresh, ...old.filter((c) => !seen.has(c.id))];
 }
 
 export function toPublic(c: { id: string; headline: string; topic: string; published_at: string | Date }): PublicItem {
@@ -265,68 +346,75 @@ export function toPublic(c: { id: string; headline: string; topic: string; publi
   };
 }
 
-export interface PlayerContext {
-  id: string;
-  locale: Locale;
-  country: string;
-  region: string | null;
-  age_band: AgeBand;
-  interests: string[];
-  sources: string[];
-}
-
-function interestTopics(p: PlayerContext): Topic[] {
-  const topics = p.interests.filter(Boolean) as Topic[];
-  return topics.length ? topics : ['politics', 'economy', 'health'];
-}
-
-export async function pickTraining(
-  p: PlayerContext, n: number, byokKey?: string,
-): Promise<Candidate[]> {
-  const seg: Segment = { locale: p.locale, country: p.country, region: p.region };
-  const chosen = shuffle(interestTopics(p)).slice(0, 3).map((t) => poolTopic(t, seg));
+export async function pickTraining(p: PlayerContext, n: number): Promise<Candidate[]> {
+  const seg = segOf(p);
+  const topics = interestTopics(p, 3);
   if (isDemo()) await seedDemo();
-  await Promise.all(chosen.map((t) => ensureReal(seg, t)));
+  await Promise.all(topics.map((t) => ensureReal(seg, t)));
   const fakesWanted = 2 + Math.floor(Math.random() * 3);
-  await Promise.all(chosen.map((t) => ensureFakes({
-    seg, topic: t, ageBand: p.age_band, need: Math.ceil(fakesWanted / chosen.length) + 2,
-    byok: byokKey ? {
-      apiKey: byokKey, ownerId: p.id, interests: p.interests, sources: p.sources,
-    } : undefined,
-  })));
+  // At most one Gemini request, shared with everyone in this country today.
+  await ensureFakes({
+    seg, topics, participantId: p.id, focusAge: p.age_band,
+    need: Math.ceil(fakesWanted / topics.length) + 1,
+  });
   const [reals, fakes] = await Promise.all([
-    candidates({ seg, topics: chosen, kind: 'real', participantId: p.id, limit: 40 }),
-    candidates({
-      seg, topics: chosen, kind: 'fake', participantId: p.id, ageBand: p.age_band,
-      ownerId: byokKey ? p.id : undefined, limit: 40,
-    }),
+    candidates({ seg, topics, kind: 'real', participantId: p.id, limit: 40 }),
+    fakesWithFallback(seg, topics, p.id, 40),
   ]);
-  const f = (byokKey ? fakes : shuffle(fakes)).slice(0, Math.min(fakesWanted, fakes.length));
+  const f = byAudience(fakes, p.age_band).slice(0, Math.min(fakesWanted, fakes.length));
   const r = shuffle(reals).slice(0, n - f.length);
   return shuffle([...f, ...r]);
+}
+
+/* ---------- Sudden Death: refilled in batches ---------- */
+
+// Unseen fakes still available to this player (excluding the current run).
+export async function streakStock(p: PlayerContext, exclude: string[]): Promise<number> {
+  const row = await one<{ n: number }>(
+    `select count(*)::int as n from items i
+     where i.kind = 'fake' and i.locale = $1 and i.country = $2
+       and i.created_at > now() - make_interval(hours => $4)
+       and not (i.id = any($5))
+       and not exists (select 1 from answers a where a.item_id = i.id and a.participant_id = $3)`,
+    [p.locale, p.country, p.id, FRESH_HOURS, exclude],
+  );
+  return row?.n ?? 0;
+}
+
+// Generates the next batch of about 10 fakes over the player's interests.
+export async function refillStreak(p: PlayerContext): Promise<void> {
+  if (isDemo()) return;
+  const seg = segOf(p);
+  const topics = interestTopics(p, 3);
+  await Promise.all(topics.map((t) => ensureReal(seg, t)));
+  await ensureFakes({
+    seg, topics, participantId: p.id, focusAge: p.age_band,
+    need: Number.MAX_SAFE_INTEGER, perTopic: Math.ceil(STREAK_BATCH / topics.length),
+  });
+}
+
+export async function prepareStreak(p: PlayerContext): Promise<void> {
+  if (isDemo()) {
+    await seedDemo();
+    return;
+  }
+  const seg = segOf(p);
+  await Promise.all(interestTopics(p, 3).map((t) => ensureReal(seg, t)));
+  // Only block the first question if there is almost nothing to play.
+  if ((await streakStock(p, [])) < 3) await refillStreak(p);
 }
 
 export async function pickStreakItem(
   p: PlayerContext, position: number, exclude: string[],
 ): Promise<Candidate | null> {
-  const seg: Segment = { locale: p.locale, country: p.country, region: p.region };
-  if (isDemo()) await seedDemo();
-  const kind: 'real' | 'fake' = Math.random() < 0.5 ? 'real' : 'fake';
-  const fetchPool = async () => {
-    const rows = await candidates({
-      seg, topics: null, kind, participantId: p.id, ageBand: p.age_band, limit: 60,
-    });
-    return rows.filter((r) => !exclude.includes(r.id));
-  };
-  let pool = await fetchPool();
-  if (pool.length < 3) {
-    const topic = poolTopic(shuffle(interestTopics(p))[0], seg);
-    await ensureReal(seg, topic);
-    if (kind === 'fake') {
-      await ensureFakes({ seg, topic, ageBand: p.age_band, need: FAKE_BATCH });
-    }
-    pool = await fetchPool();
-  }
+  const seg = segOf(p);
+  const wantFake = Math.random() < 0.5;
+  const reals = await candidates({
+    seg, topics: null, kind: 'real', participantId: p.id, limit: 60, exclude,
+  });
+  const fakes = wantFake || !reals.length
+    ? await fakesWithFallback(seg, null, p.id, 60, exclude) : [];
+  const pool = wantFake && fakes.length ? fakes : reals.length ? reals : fakes;
   if (!pool.length) return null;
   // Difficulty ramps up: early items are the ones most players get right.
   const known = pool.filter((c) => c.accuracy !== null);
@@ -339,27 +427,34 @@ export async function pickStreakItem(
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/* ---------- Daily Edition: one request per country and language ---------- */
+
 export async function dailySet(seg: Segment, day: string): Promise<string[]> {
-  const existing = await one<{ item_ids: string[] }>(
+  const find = () => one<{ item_ids: string[] }>(
     `select item_ids from daily_sets where day = $1 and locale = $2 and country = $3`,
     [day, seg.locale, seg.country],
   );
+  const existing = await find();
   if (existing) return existing.item_ids;
 
   const rand = seededRandom(hashString(`${day}:${seg.locale}:${seg.country}`));
   const fakeCount = rand() < 0.5 ? 2 : 3;
+  const base: Segment = { locale: seg.locale, country: seg.country, region: null };
   let reals: Candidate[];
   let fakes: Candidate[];
-  const base = { seg: { ...seg, region: null }, participantId: '00000000-0000-0000-0000-000000000000' };
   if (isDemo()) {
     await seedDemo();
-    reals = await candidates({ ...base, topics: null, kind: 'real', limit: 80 });
-    fakes = await candidates({ ...base, topics: null, kind: 'fake', limit: 80 });
+    reals = await candidates({ seg: base, topics: null, kind: 'real', participantId: NOBODY, limit: 80 });
+    fakes = await candidates({ seg: base, topics: null, kind: 'fake', participantId: NOBODY, limit: 80 });
   } else {
-    await ensureReal(base.seg, 'top');
-    await ensureFakes({ seg: base.seg, topic: 'top', ageBand: null, need: fakeCount + 3 });
-    reals = await candidates({ ...base, topics: ['top'], kind: 'real', limit: 30 });
-    fakes = await candidates({ ...base, topics: ['top'], kind: 'fake', limit: 30 });
+    await ensureReal(base, 'top');
+    // Fresh fakes about today's news: one request per country and language.
+    await ensureFakes({
+      seg: base, topics: ['top'], need: fakeCount, perTopic: fakeCount + 1, freshHours: 20,
+    });
+    reals = await candidates({ seg: base, topics: ['top'], kind: 'real', participantId: NOBODY, hours: 48, limit: 30 });
+    const todays = await candidates({ seg: base, topics: ['top'], kind: 'fake', participantId: NOBODY, hours: 20, limit: 30 });
+    fakes = todays.length >= fakeCount ? todays : await fakesWithFallback(base, ['top'], NOBODY, 30);
   }
   const picked = shuffle([
     ...shuffle(fakes, rand).slice(0, fakeCount),
@@ -371,9 +466,5 @@ export async function dailySet(seg: Segment, day: string): Promise<string[]> {
      on conflict do nothing`,
     [day, seg.locale, seg.country, picked],
   );
-  const saved = await one<{ item_ids: string[] }>(
-    `select item_ids from daily_sets where day = $1 and locale = $2 and country = $3`,
-    [day, seg.locale, seg.country],
-  );
-  return saved?.item_ids ?? picked;
+  return (await find())?.item_ids ?? picked;
 }

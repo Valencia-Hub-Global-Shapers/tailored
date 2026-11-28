@@ -43,9 +43,10 @@ export async function fetchHeadlines(opts: {
   const ed = editionFor(opts.locale, opts.country);
   const cName = countryName(opts.country, opts.locale);
   const params = new URLSearchParams({ hl: ed.hl, gl: ed.gl, ceid: ed.ceid });
+  const base = process.env.NEWS_RSS_BASE || 'https://news.google.com';
   let url: string;
   if (opts.topic === 'top' && !ed.countryInQuery) {
-    url = `https://news.google.com/rss?${params}`;
+    url = `${base}/rss?${params}`;
   } else {
     const rName = opts.region ? regionName(opts.country, opts.region) : undefined;
     let q = opts.topic === 'top' ? cName : queryFor(opts.locale, opts.topic, cName, rName);
@@ -53,7 +54,7 @@ export async function fetchHeadlines(opts: {
       q = `${q} ${cName}`;
     }
     params.set('q', `${q} when:${opts.maxAgeDays ?? 3}d`);
-    url = `https://news.google.com/rss/search?${params}`;
+    url = `${base}/rss/search?${params}`;
   }
 
   const res = await fetch(url, {

@@ -1,4 +1,4 @@
-import { byokFrom, fail, json, readBody, viewerFrom } from '@/lib/api';
+import { fail, json, readBody, viewerFrom } from '@/lib/api';
 import { MODES, type Mode } from '@/lib/domain';
 import { GameError, startRun } from '@/lib/game';
 
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const mode = body?.mode as Mode;
   if (!MODES.includes(mode)) return fail('invalid_mode');
   try {
-    const run = await startRun(viewer, mode, mode === 'train' ? byokFrom(req) : undefined);
+    const run = await startRun(viewer, mode);
     return json(run);
   } catch (error) {
     if (error instanceof GameError) return fail(error.code, 503);

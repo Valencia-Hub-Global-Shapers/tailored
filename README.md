@@ -49,20 +49,15 @@ se puede borrar todo (servidor y navegador).
 | Web y API | Next.js 16 (App Router) en Vercel | Gratis (Hobby) |
 | Base de datos | Postgres en [Neon](https://neon.tech) | Gratis |
 | Titulares reales | RSS de Google News por país, idioma y tema | Gratis |
-| Bulos | Gemini (`gemini-flash-latest` por defecto) | Plan gratuito |
+| Bulos | Gemini (`gemini-flash-latest`, con `gemini-flash-lite-latest` de respaldo) | Plan gratuito |
 
 Puntos clave del diseño:
 
 - **La verdad nunca llega al navegador antes de responder.** El servidor
   corrige cada respuesta y exige el orden de la partida, así que no se puede
   hacer trampa desde la consola.
-- **Caché por segmento.** Los bulos se generan por país + idioma + tema +
-  franja de edad y se reutilizan 72 h. El coste de la API apenas crece con el
-  número de jugadores. Un bloqueo en base de datos evita generar dos veces lo
-  mismo cuando llegan muchos jugadores a la vez.
-- **Clave propia (BYOK).** Quien pegue su clave de Gemini en *Tú* recibe bulos
-  nuevos generados solo para su perfil completo. La clave se guarda en su
-  navegador y solo viaja con sus peticiones; el servidor no la almacena.
+- **Una sola clave de Gemini, en plan gratuito.** Los jugadores nunca ponen
+  nada. Ver *Consumo de la API* más abajo.
 - **Salvaguardas en la generación.** El prompt prohíbe atribuir hechos
   inventados a personas reales, nombrar empresas privadas, implicar a menores o
   dar instrucciones dañinas. El modelo marca si nombra a alguien real y esos
@@ -88,6 +83,36 @@ lib/
 components/            tarjeta de noticia, cabecera, percentiles...
 ```
 
+## Consumo de la API (plan gratuito)
+
+Todo está pensado para gastar el mínimo de peticiones a Gemini:
+
+- **Solo se genera lo que alguien juega.** No hay nada pregenerado para
+  países o temas sin jugadores. Cada lote lo dispara un jugador real y se
+  comparte con todo su país e idioma durante el día (y se reutiliza 3 días).
+- **Edición Diaria:** 1 petición por país e idioma y día. La tarea nocturna
+  (`/api/cron/warm`) solo la prepara para países con jugadores en la última
+  semana; un país nuevo se genera con su primer jugador.
+- **Entrenamiento:** como mucho 1 petición por partida, que cubre a la vez
+  todos los temas que falten. El siguiente jugador del mismo país con esos
+  intereses no gasta nada.
+- **Muerte Súbita:** lotes de unos 10 bulos. Cuando quedan menos de 5 sin
+  ver, el siguiente lote se genera en segundo plano, sin esperas.
+- **Topes:** máximo 16 bulos por país, idioma y tema al día, y un presupuesto
+  global (`GEMINI_DAILY_BUDGET`, 200 por defecto) por debajo de la cuota
+  gratuita. Si Google responde que la cuota está agotada, se usa el modelo de
+  respaldo; si no queda presupuesto, se reutilizan bulos de los últimos 14
+  días y, en último caso, la partida se juega solo con titulares reales.
+- **Titulares reales:** RSS gratuito, cada fuente se consulta como mucho una
+  vez cada 3 horas.
+
+Prueba con servicios simulados: 3 jugadores de España y 1 de México jugando la
+edición diaria y el entrenamiento costaron 3 peticiones en total; 40
+respuestas seguidas de Muerte Súbita, 2 peticiones más.
+
+Las cuotas gratuitas de Google cambian; consulta las vigentes en
+https://aistudio.google.com y ajusta `GEMINI_DAILY_BUDGET` en consecuencia.
+
 ## Desarrollo local
 
 ```bash
@@ -108,6 +133,7 @@ Abre http://localhost:3000. Comprobaciones: `npm run typecheck`,
 3. **Vercel**: importa este repositorio y define las variables:
    - `DATABASE_URL`
    - `GEMINI_API_KEY`
+   - `GEMINI_DAILY_BUDGET` (opcional, 200 por defecto)
    - `NEXT_PUBLIC_SITE_URL` (la URL pública, para enlaces e imágenes)
    - `CRON_SECRET` (opcional, protege `/api/cron/warm`)
 4. `vercel.json` programa cada día a las 00:07 UTC la preparación de la
@@ -120,7 +146,7 @@ innovación), la plataforma crecería así:
 
 | Área | Ahora (coste cero) | Con financiación |
 |---|---|---|
-| Texto | Pools por segmento cada 72 h; BYOK para generación personal | Generación en tiempo real para todos, varios modelos, revisión humana de muestras |
+| Texto | Lotes compartidos por país y tema, con tope diario | Generación en tiempo real para todos, varios modelos, revisión humana de muestras |
 | Imágenes | AIwareness como proyecto hermano | Imágenes generadas a medida para cada bulo (tarjetas de redes, capturas falsas) |
 | Nuevos formatos | Titulares | Audios falsos (estafas de voz por WhatsApp), vídeos cortos, simulación de chats y feeds |
 | Pedagogía | Explicación por técnica tras cada respuesta | Dificultad adaptativa por jugador, modo "crea tú el bulo", kits para colegios y talleres |

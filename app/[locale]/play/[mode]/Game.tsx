@@ -128,7 +128,7 @@ export function Game({ mode }: { mode: Mode }) {
     setPhase('loading');
     try {
       const data = await playerApi<StartResponse>('/api/play/start', {
-        body: { mode }, withKey: mode === 'train',
+        body: { mode },
       });
       setRun(data);
       setItems(data.items);

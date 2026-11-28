@@ -29,8 +29,3 @@ export async function viewerFrom(req: Request): Promise<Participant | null> {
   if (!isUuid(id)) return null;
   return getParticipant(id);
 }
-
-export function byokFrom(req: Request): string | undefined {
-  const key = req.headers.get('x-gemini-key')?.trim();
-  return key && /^[A-Za-z0-9_-]{20,80}$/.test(key) ? key : undefined;
-}

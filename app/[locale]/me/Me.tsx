@@ -7,7 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
 import { useI18n } from '@/lib/client/I18n';
 import {
-  api, clearProfile, loadGeminiKey, loadProfile, saveGeminiKey, type LocalProfile,
+  api, clearProfile, loadProfile, type LocalProfile,
 } from '@/lib/client/store';
 import { playerApi, useHydrated } from '@/lib/client/useProfile';
 import { TECHNIQUES, type Technique } from '@/lib/domain';
@@ -34,22 +34,12 @@ function MeInner() {
   const router = useRouter();
   const [profile] = useState<LocalProfile | null>(loadProfile);
   const [data, setData] = useState<MeData | null>(null);
-  const [key, setKey] = useState('');
-  const [hasKey, setHasKey] = useState(() => Boolean(loadGeminiKey()));
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
     playerApi<MeData>('/api/me').then(setData).catch(() => undefined);
   }, [profile]);
-
-  function saveKey() {
-    const trimmed = key.trim();
-    if (!trimmed) return;
-    saveGeminiKey(trimmed);
-    setKey('');
-    setHasKey(true);
-  }
 
   async function deleteAll() {
     try {
@@ -143,35 +133,6 @@ function MeInner() {
         <div className="row">
           <Link className="btn btn-ghost" href={`/${locale}/start`}>{t.common.edit}</Link>
         </div>
-      </section>
-
-      <section className="panel">
-        <h3>{t.me.byok.title}</h3>
-        <p>{t.me.byok.text}</p>
-        {hasKey ? (
-          <>
-            <p className="ok-note"><Icon name="check" size={14} /> {t.me.byok.saved}</p>
-            <div className="row">
-              <button className="btn btn-ghost" onClick={() => { saveGeminiKey(null); setHasKey(false); }}>
-                {t.me.byok.remove}
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="row">
-              <input
-                className="input" type="password" autoComplete="off" spellCheck={false}
-                placeholder={t.me.byok.placeholder} value={key} onChange={(e) => setKey(e.target.value)}
-                aria-label={t.me.byok.placeholder}
-              />
-              <button className="btn" onClick={saveKey}>{t.common.save}</button>
-            </div>
-            <p style={{ marginTop: 10, fontSize: 14 }}>
-              <a className="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">{t.me.byok.get}</a>
-            </p>
-          </>
-        )}
       </section>
 
       <section className="panel danger">

@@ -24,7 +24,6 @@ create table if not exists items (
   country text not null,
   topic text not null,
   age_band text,
-  owner_id uuid,
   headline text not null,
   source_name text,
   source_url text,
@@ -63,7 +62,6 @@ create table if not exists runs (
   score integer not null default 0,
   correct integer not null default 0,
   alive boolean not null default true,
-  byok boolean not null default false,
   started_at timestamptz not null default now(),
   finished_at timestamptz
 );
@@ -92,4 +90,11 @@ create index if not exists answers_participant on answers (participant_id);
 create table if not exists gen_locks (
   key text primary key,
   until timestamptz not null
+);
+
+-- One row per UTC day: how many Gemini calls were spent. Keeps usage under
+-- the free-tier quota no matter how many people play.
+create table if not exists ai_usage (
+  day date primary key,
+  calls integer not null default 0
 );

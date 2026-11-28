@@ -13,7 +13,6 @@ export interface LocalProfile {
 }
 
 const PROFILE_KEY = 'tailored.profile.v1';
-const KEY_KEY = 'tailored.gemini.v1';
 const HINT_KEY = 'tailored.swipehint.v1';
 
 function read(key: string): string | null {
@@ -50,19 +49,10 @@ export function saveProfile(p: LocalProfile): void {
 
 export function clearProfile(): void {
   write(PROFILE_KEY, null);
-  write(KEY_KEY, null);
 }
 
 export function newId(): string {
   return crypto.randomUUID();
-}
-
-export function loadGeminiKey(): string | null {
-  return read(KEY_KEY);
-}
-
-export function saveGeminiKey(key: string | null): void {
-  write(KEY_KEY, key);
 }
 
 export function swipeHintSeen(): boolean {
@@ -81,15 +71,11 @@ export class ApiError extends Error {
 
 export async function api<T>(
   path: string,
-  opts: { method?: string; body?: unknown; withKey?: boolean } = {},
+  opts: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   const profile = loadProfile();
   if (profile) headers['x-player-id'] = profile.id;
-  if (opts.withKey) {
-    const key = loadGeminiKey();
-    if (key) headers['x-gemini-key'] = key;
-  }
   const res = await fetch(path, {
     method: opts.method ?? (opts.body ? 'POST' : 'GET'),
     headers,
