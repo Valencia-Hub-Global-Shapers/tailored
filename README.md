@@ -27,6 +27,10 @@ imágenes generadas por IA a resistir la desinformación personalizada.
 - **Tu posición en percentiles**: en el mundo, en tu país y en tu
   generación, para la edición de hoy, Muerte Súbita y el acierto a 30 días.
   Más un panel de qué técnicas engañan más, en el mundo y en tu país.
+- **Guía de técnicas** (`/es/guide`): las 8 técnicas explicadas, con qué son,
+  por qué funcionan, un ejemplo, cómo detectarlas y qué hacer, más la rutina
+  de verificación SIFT. Se enlaza desde la landing, el menú, los resultados y
+  la página *Tú*, para estudiar antes o después de jugar.
 - **Técnica a técnica**: cuántos bulos cazas de cada técnica, para ver cuál te la cuela más.
 - **Compartir**: menú nativo del móvil, WhatsApp, X, imagen para stories
   (1080×1920) y vista previa de enlace generada al vuelo. Los bulos nunca se

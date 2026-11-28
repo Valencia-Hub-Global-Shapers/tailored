@@ -21,10 +21,12 @@ export function Header({ landing = false }: { landing?: boolean }) {
     ? [
       { href: `${base}#how`, label: t.nav.how },
       { href: `${base}#science`, label: t.nav.science },
+      { href: `${base}/guide`, label: t.nav.guide },
       { href: `${base}/standing`, label: t.nav.boards },
     ]
     : [
       { href: `${base}/play`, label: t.nav.play },
+      { href: `${base}/guide`, label: t.nav.guide },
       { href: `${base}/standing`, label: t.nav.boards },
       { href: `${base}/me`, label: t.nav.me },
     ];

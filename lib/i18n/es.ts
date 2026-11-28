@@ -10,6 +10,7 @@ export const es: Dict = {
     how: 'Cómo funciona',
     science: 'La ciencia',
     boards: 'Tu posición',
+    guide: 'Guía',
     me: 'Tú',
     language: 'Idioma',
     menu: 'Menú',
@@ -340,6 +341,10 @@ export const es: Dict = {
     ],
     finalTitle: 'Un minuto al día. Una mentira menos que te siente bien.',
     finalCta: 'Empezar a jugar',
+  },
+  guideTeaser: {
+    title: '¿Prefieres estudiar antes?',
+    text: 'La guía de técnicas explica los ocho trucos, con ejemplos y cómo detectar cada uno.',
   },
   onboarding: {
     title: 'Vamos a tomarte medidas',

@@ -158,10 +158,10 @@ export function Results({ summary, onReplay }: { summary: Summary; onReplay?: ()
         {summary.fooledBy.length ? (
           <div className="tech-list">
             {summary.fooledBy.map((tech) => (
-              <div className="tech-pill" key={tech}>
+              <Link className="tech-pill" key={tech} href={`/${locale}/guide#${tech}`}>
                 <b>{t.techniques[tech].name}</b>
                 <span>{t.techniques[tech].short}</span>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (

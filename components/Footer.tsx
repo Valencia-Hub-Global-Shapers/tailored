@@ -16,6 +16,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
         <nav className="footer-links" aria-label="Footer">
           <Link href={`/${locale}/play`}>{t.nav.play}</Link>
           <Link href={`/${locale}/standing`}>{t.nav.boards}</Link>
+          <Link href={`/${locale}/guide`}>{t.nav.guide}</Link>
           <Link href={`/${locale}#science`}>{t.nav.science}</Link>
           <Link href={`/${locale}/privacy`}>{t.footer.privacy}</Link>
           <a href="https://aiwareness.vercel.app" target="_blank" rel="noreferrer">{t.footer.aiwareness}</a>

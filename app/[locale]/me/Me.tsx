@@ -90,10 +90,10 @@ function MeInner() {
         <div className="block">
           <h3>{t.me.weakSpot}</h3>
           <div className="tech-list">
-            <div className="tech-pill">
+            <Link className="tech-pill" href={`/${locale}/guide#${weak[0]}`}>
               <b>{t.techniques[weak[0]].name}</b>
               <span>{t.techniques[weak[0]].short}</span>
-            </div>
+            </Link>
           </div>
         </div>
       )}

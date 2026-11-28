@@ -8,6 +8,7 @@ export const en = {
     how: 'How it works',
     science: 'The science',
     boards: 'Where you stand',
+    guide: 'Guide',
     me: 'You',
     language: 'Language',
     menu: 'Menu',
@@ -338,6 +339,10 @@ export const en = {
     ],
     finalTitle: 'One minute a day. One less lie that fits.',
     finalCta: 'Start playing',
+  },
+  guideTeaser: {
+    title: 'Want to study first?',
+    text: 'The technique guide explains all eight tricks, with examples and how to spot each one.',
   },
   onboarding: {
     title: 'Let us take your measurements',

@@ -14,10 +14,11 @@ export interface CardReveal {
   sourceName: string | null;
 }
 
-export function NewsCard({ item, reveal, timeLabel }: {
+export function NewsCard({ item, reveal, timeLabel, kicker }: {
   item: CardData;
   reveal?: CardReveal | null;
   timeLabel?: string;
+  kicker?: string;
 }) {
   const { t } = useI18n();
   const topic = (item.topic in t.topics ? item.topic : 'top') as Topic | 'top';
@@ -25,7 +26,7 @@ export function NewsCard({ item, reveal, timeLabel }: {
     <article className="news" aria-live="polite">
       {reveal?.kind === 'fake' && <div className="watermark" aria-hidden="true" />}
       <div className="news-meta">
-        <span className="news-kicker">{t.topics[topic]}</span>
+        <span className="news-kicker">{kicker ?? t.topics[topic]}</span>
         {reveal ? (
           <span className={`stamp ${reveal.kind}`}>
             {reveal.kind === 'fake' ? t.game.stamp : t.common.real}

@@ -129,6 +129,13 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
                 </div>
               ))}
             </div>
+            <Link className="guide-teaser" href={`/${locale}/guide`}>
+              <span>
+                <b>{t.guideTeaser.title}</b>
+                {t.guideTeaser.text}
+              </span>
+              <Icon name="arrow" size={20} className="arrow" />
+            </Link>
           </div>
         </section>
 
