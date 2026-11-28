@@ -371,6 +371,11 @@ export const en = {
     start: 'Play',
     issue: 'No. {n}',
     editProfile: 'Edit profile',
+    kicker: {
+      daily: 'Every day · 5 headlines',
+      train: 'Made for you · 6 headlines',
+      streak: 'Endless · one miss and you are out',
+    },
   },
   game: {
     sourceHidden: 'Source hidden until you answer',
@@ -441,6 +446,7 @@ export const en = {
     better: 'better than {p}% of players',
     percentile: 'percentile',
     players: '{n} players',
+    playersOne: '1 player',
     first: 'You are the first one here',
     notYet: {
       daily: "Play today's edition to see where you stand.",

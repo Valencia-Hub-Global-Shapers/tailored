@@ -204,7 +204,7 @@ export function Dashboard() {
                 <Kpi label={A.kpi.roundsPerPlayer} value={n(data.engagement.roundsPerPlayer)} />
                 <Kpi label={A.kpi.returning} value={p(data.engagement.returning)} />
                 <Kpi label={A.kpi.weeklyHabit} value={p(data.engagement.weeklyHabit)} />
-                <Kpi label={A.kpi.medianSeconds} value={data.overview.medianSeconds === null ? '·' : `${data.overview.medianSeconds} s`} />
+                <Kpi label={A.kpi.medianSeconds} value={data.overview.medianSeconds === null ? '·' : `${data.overview.medianSeconds.toLocaleString(locale)} s`} />
               </div>
             </section>
 

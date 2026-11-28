@@ -35,7 +35,7 @@ export function PercentileTile({ label, data, compact = false }: {
         </>
       )}
       <div className="pct-players tnum">
-        {format(t.standing.players, { n: data.players.toLocaleString(locale) })}
+        {data.players === 1 ? t.standing.playersOne : format(t.standing.players, { n: data.players.toLocaleString(locale) })}
       </div>
     </div>
   );

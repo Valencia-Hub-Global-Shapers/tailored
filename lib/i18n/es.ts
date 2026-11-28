@@ -373,6 +373,11 @@ export const es: Dict = {
     start: 'Jugar',
     issue: 'N.º {n}',
     editProfile: 'Editar perfil',
+    kicker: {
+      daily: 'Cada día · 5 titulares',
+      train: 'Para ti · 6 titulares',
+      streak: 'Sin final · un fallo y fuera',
+    },
   },
   game: {
     sourceHidden: 'Fuente oculta hasta que respondas',
@@ -443,6 +448,7 @@ export const es: Dict = {
     better: 'mejor que el {p}% de los jugadores',
     percentile: 'percentil',
     players: '{n} jugadores',
+    playersOne: '1 jugador',
     first: 'Eres el primero aquí',
     notYet: {
       daily: 'Juega la edición de hoy para ver tu posición.',

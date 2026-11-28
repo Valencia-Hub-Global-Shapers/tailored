@@ -56,7 +56,7 @@ export function PlayHub() {
       <div className="hub-modes">
         <Link className="hub-mode featured" href={`${base}/daily`}>
           <div className="hub-kicker">
-            <span>{t.landing.modes.daily.name}</span>
+            <span>{t.play.kicker.daily}</span>
             <span className="hub-side">{format(t.play.issue, { n: issueNumber(today) })}</span>
           </div>
           <h2>{doneToday ? t.play.dailyDone : t.landing.modes.daily.name}</h2>
@@ -73,7 +73,7 @@ export function PlayHub() {
         </Link>
 
         <Link className="hub-mode" href={`${base}/train`}>
-          <div className="hub-kicker"><span>{t.landing.modes.train.name}</span><span className="hub-side">6</span></div>
+          <div className="hub-kicker"><span>{t.play.kicker.train}</span></div>
           <h2>{t.landing.modes.train.name}</h2>
           <p>{t.landing.modes.train.text}</p>
           <span className="hub-cta">{t.play.start}<Icon name="arrow" size={16} /></span>
@@ -81,7 +81,7 @@ export function PlayHub() {
 
         <Link className="hub-mode" href={`${base}/streak`}>
           <div className="hub-kicker">
-            <span>{t.landing.modes.streak.name}</span>
+            <span>{t.play.kicker.streak}</span>
             <span className="hub-side">{format(t.play.bestStreak, { n: me?.participant.best_streak ?? 0 })}</span>
           </div>
           <h2>{t.landing.modes.streak.name}</h2>
