@@ -47,7 +47,7 @@ export type Guess = 'real' | 'fake';
 export type Confidence = 1 | 2 | 3;
 
 export const DAILY_SIZE = 5;
-export const TRAIN_SIZE = 6;
+export const TRAIN_SIZE = 5;
 
 // Confidence is part of the score: being sure and wrong costs points,
 // which rewards calibration rather than guessing.

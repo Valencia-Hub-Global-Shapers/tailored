@@ -373,7 +373,7 @@ export const en = {
     editProfile: 'Edit profile',
     kicker: {
       daily: 'Every day · 5 headlines',
-      train: 'Made for you · 6 headlines',
+      train: 'Made for you · 5 headlines',
       streak: 'Endless · one miss and you are out',
     },
   },

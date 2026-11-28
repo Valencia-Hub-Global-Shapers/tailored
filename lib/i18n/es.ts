@@ -375,7 +375,7 @@ export const es: Dict = {
     editProfile: 'Editar perfil',
     kicker: {
       daily: 'Cada día · 5 titulares',
-      train: 'Para ti · 6 titulares',
+      train: 'Para ti · 5 titulares',
       streak: 'Sin final · un fallo y fuera',
     },
   },

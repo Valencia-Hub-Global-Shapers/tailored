@@ -145,7 +145,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
                   <h3>{L.modes[m].name}</h3>
                   <p>{L.modes[m].text}</p>
                   <div className="mode-meta">
-                    <b>{m === 'daily' ? '5' : m === 'train' ? '6' : '∞'}</b>
+                    <b>{m === 'daily' ? '5' : m === 'train' ? '5' : '∞'}</b>
                     {L.modeUnits[m]}
                   </div>
                 </Link>
