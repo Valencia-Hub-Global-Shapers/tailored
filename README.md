@@ -83,6 +83,11 @@ lib/
 components/            tarjeta de noticia, cabecera, percentiles...
 ```
 
+## Documentación
+
+- [Cómo se generan los bulos](docs/como-se-generan-los-bulos.md): qué se le
+  envía al modelo, qué devuelve, las 8 técnicas y sus limitaciones.
+
 ## Panel del equipo y métricas
 
 En `/es/admin` (o `/en/admin`) hay un panel privado protegido con la
