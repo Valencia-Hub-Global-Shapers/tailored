@@ -219,7 +219,13 @@ export async function answer(opts: {
         // batch of 10 is ready long before it is needed.
         const player = opts.participant;
         if ((await streakStock(player, itemIds)) < STREAK_LOW) {
-          after(() => refillStreak(player).catch(() => undefined));
+          const refill = () => refillStreak(player).catch(() => undefined);
+          try {
+            after(refill);
+          } catch {
+            // Outside a request (scripts, tests): run it without waiting.
+            void refill();
+          }
         }
       } else {
         finished = true;

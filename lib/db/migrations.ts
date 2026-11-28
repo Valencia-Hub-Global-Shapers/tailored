@@ -1,6 +1,23 @@
--- TAIlored schema. Applied automatically on first connection
--- (every statement is idempotent), or paste it in the Neon SQL editor.
+/*
+ * Versioned database migrations.
+ *
+ * Each migration runs once, in order, inside a transaction, and is recorded
+ * in schema_migrations. They run automatically on the first connection of
+ * each server instance (an advisory lock stops two instances from migrating
+ * at the same time). Never edit a migration that has shipped: add a new one.
+ */
 
+export interface Migration {
+  version: number;
+  name: string;
+  sql: string;
+}
+
+export const MIGRATIONS: Migration[] = [
+  {
+    version: 1,
+    name: 'initial schema',
+    sql: `
 create table if not exists participants (
   id uuid primary key,
   locale text not null,
@@ -36,10 +53,8 @@ create table if not exists items (
   model text,
   created_at timestamptz not null default now()
 );
-create unique index if not exists items_real_url
-  on items (source_url) where kind = 'real';
-create index if not exists items_pool
-  on items (locale, country, topic, kind, created_at desc);
+create unique index if not exists items_real_url on items (source_url) where kind = 'real';
+create index if not exists items_pool on items (locale, country, topic, kind, created_at desc);
 
 create table if not exists daily_sets (
   day date not null,
@@ -65,10 +80,8 @@ create table if not exists runs (
   started_at timestamptz not null default now(),
   finished_at timestamptz
 );
-create unique index if not exists runs_one_daily
-  on runs (participant_id, day) where mode = 'daily';
-create index if not exists runs_boards
-  on runs (mode, day, finished_at);
+create unique index if not exists runs_one_daily on runs (participant_id, day) where mode = 'daily';
+create index if not exists runs_boards on runs (mode, day, finished_at);
 
 create table if not exists answers (
   id bigserial primary key,
@@ -92,9 +105,45 @@ create table if not exists gen_locks (
   until timestamptz not null
 );
 
--- One row per UTC day: how many Gemini calls were spent. Keeps usage under
--- the free-tier quota no matter how many people play.
 create table if not exists ai_usage (
   day date primary key,
   calls integer not null default 0
 );
+`,
+  },
+  {
+    version: 2,
+    name: 'indexes for percentiles, dashboard and selection',
+    sql: `
+create index if not exists answers_created on answers (created_at);
+create index if not exists answers_participant_created on answers (participant_id, created_at);
+create index if not exists runs_participant_mode on runs (participant_id, mode, started_at);
+create index if not exists runs_mode_finished on runs (mode, finished_at) where finished_at is not null;
+create index if not exists items_fake_technique on items (technique) where kind = 'fake';
+create index if not exists items_created on items (created_at);
+create index if not exists participants_country on participants (country);
+create index if not exists participants_age on participants (age_band);
+`,
+  },
+  {
+    version: 3,
+    name: 'rate limits',
+    sql: `
+create table if not exists rate_limits (
+  key text not null,
+  bucket bigint not null,
+  hits integer not null default 0,
+  primary key (key, bucket)
+);
+create index if not exists rate_limits_bucket on rate_limits (bucket);
+`,
+  },
+  {
+    version: 4,
+    name: 'youngest age band is 14 to 17',
+    sql: `
+update participants set age_band = '14-17' where age_band = 'u18';
+update items set age_band = '14-17' where age_band = 'u18';
+`,
+  },
+];

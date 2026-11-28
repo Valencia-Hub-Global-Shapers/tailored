@@ -32,6 +32,7 @@ export const es: Dict = {
     today: 'Hoy',
     demo: 'Modo demo: no hay clave de Gemini configurada, así que juegas con una muestra incluida. Los titulares marcados como reales son ilustrativos.',
     error: 'Algo ha fallado. Inténtalo de nuevo.',
+    tooMany: 'Demasiadas peticiones desde esta conexión. Espera unos minutos y vuelve a intentarlo.',
     hoursAgo: 'hace {n} h',
     minutesAgo: 'hace {n} min',
     daysAgo: 'hace {n} d',
@@ -65,7 +66,7 @@ export const es: Dict = {
     local: 'Noticias locales',
   },
   ages: {
-    u18: 'Menos de 18',
+    '14-17': '14 a 17',
     '18-24': '18 a 24',
     '25-34': '25 a 34',
     '35-44': '35 a 44',
@@ -74,7 +75,7 @@ export const es: Dict = {
     '65+': '65 o más',
   },
   generations: {
-    u18: 'Gen Alfa y Gen Z joven',
+    '14-17': 'Gen Z joven',
     '18-24': 'Gen Z',
     '25-34': 'Millennials jóvenes',
     '35-44': 'Millennials',
@@ -350,7 +351,7 @@ export const es: Dict = {
     title: 'Vamos a tomarte medidas',
     lead: 'Los bulos se escriben según quién eres. Nada de esto te identifica.',
     stepOf: 'Paso {n} de {total}',
-    age: { title: '¿Cuántos años tienes?', help: 'La desinformación ataca a cada generación de forma distinta.' },
+    age: { title: '¿Cuántos años tienes?', help: 'La desinformación ataca a cada generación de forma distinta. TAIlored es para mayores de 14 años.' },
     place: {
       title: '¿Dónde vives?',
       help: 'Los titulares reales vienen de tu país. Tu región afina las noticias locales.',
@@ -502,13 +503,59 @@ export const es: Dict = {
   },
   privacy: {
     title: 'Privacidad',
-    body: [
-      'TAIlored no tiene cuentas. Tu dispositivo crea un identificador aleatorio, guardado en tu navegador, que enlaza tus respuestas.',
-      'Guardamos tu franja de edad, país, región opcional, intereses, canales de información opcionales y tus respuestas. No guardamos en nuestra base de datos tu nombre, email, ubicación precisa ni dirección IP.',
-      'Usamos tu perfil para elegir y escribir titulares para ti, para mostrarte tu posición y para publicar investigación agregada y anónima sobre qué técnicas engañan a qué grupos.',
-      'Para escribir bulos enviamos a Google Gemini solo un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador.',
-      'Puedes borrar todos tus datos en cualquier momento desde la página Tú.',
+    updated: 'Última actualización: noviembre de 2026',
+    intro: 'TAIlored no tiene cuentas y no pide nombre ni email. Esta página explica qué poco tratamos, para qué y cómo borrarlo.',
+    sections: [
+      {
+        h: 'Quién es el responsable',
+        p: ['El Global Shapers Valencia Hub, comunidad local de la Global Shapers Community, una iniciativa del Foro Económico Mundial.'],
+      },
+      {
+        h: 'Qué datos tratamos',
+        p: [
+          'Un identificador aleatorio creado por tu navegador y guardado en tu dispositivo, que enlaza tus respuestas.',
+          'Tu franja de edad, país, región opcional, intereses y canales de información opcionales.',
+          'Tus respuestas: si acertaste, cómo de seguro estabas y cuánto tardaste.',
+          'No pedimos tu nombre, email ni ubicación precisa. No guardamos tu dirección IP: para frenar abusos solo conservamos un código irreversible derivado de ella, que se borra en un máximo de 48 horas.',
+        ],
+      },
+      {
+        h: 'Para qué',
+        p: [
+          'Para elegir y escribir titulares para ti, mostrarte tu posición, proteger el servicio frente a abusos y publicar investigación agregada y anónima sobre qué técnicas engañan a qué grupos.',
+        ],
+      },
+      {
+        h: 'Base legal',
+        p: ['Tu consentimiento al decidir jugar, que puedes retirar cuando quieras borrando tus datos, y nuestro interés legítimo en proteger el servicio frente a abusos.'],
+      },
+      {
+        h: 'Edad mínima',
+        p: ['TAIlored es para mayores de 14 años. Si tienes menos, por favor no lo uses.'],
+      },
+      {
+        h: 'Quién más interviene',
+        p: [
+          'Vercel aloja la web y Neon la base de datos. Google Gemini escribe los bulos: solo recibe un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador. Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea.',
+        ],
+      },
+      {
+        h: 'Cuánto tiempo los guardamos',
+        p: ['Tus respuestas se conservan hasta que las borres. Las cifras que publicamos son agregadas y no permiten identificarte.'],
+      },
+      {
+        h: 'Qué se guarda en tu dispositivo',
+        p: ['Tu identificador y tu perfil, en el almacenamiento del navegador, y una cookie que recuerda tu idioma. No hay cookies de publicidad ni de seguimiento.'],
+      },
+      {
+        h: 'Tus derechos',
+        p: [
+          'Puedes ver tu historial y editar tu perfil en la página Tú, y borrarlo todo con un botón desde ahí. Para cualquier otra petición, contáctanos. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD).',
+        ],
+      },
     ],
+    contact: 'Contacto',
+    contactFallback: 'a través de la web del Global Shapers Valencia Hub',
   },
   admin: {
     title: 'Panel',

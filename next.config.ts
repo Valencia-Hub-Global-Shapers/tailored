@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['@electric-sql/pglite'],
   poweredByHeader: false,
   outputFileTracingIncludes: {
-    '/**': ['./lib/db/schema.sql', './lib/og/fonts/*'],
+    '/**': ['./lib/og/fonts/*'],
   },
   async headers() {
     return [

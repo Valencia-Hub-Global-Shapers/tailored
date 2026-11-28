@@ -43,38 +43,112 @@ function metricSql(metric: Metric): { sql: string; params: unknown[] } {
   }
 }
 
-export async function standing(metric: Metric, p: Participant): Promise<Standing> {
+/*
+ * Percentiles at scale: with thousands of players, the distribution of every
+ * other player's value is read at most once a minute per server instance and
+ * kept sorted, so each
+ * request is a few binary searches instead of a full-table scan. The
+ * player's own value is always read fresh, so a round just finished shows
+ * up immediately.
+ */
+const DIST_TTL_MS = 60_000;
+const DIST_CACHE_MIN = 2000;
+
+interface Entry { pid: string; value: number; country: string; age_band: string }
+
+interface Distribution {
+  at: number;
+  entries: Entry[];
+  sorted: Record<string, number[]>;
+}
+
+const distributions = new Map<string, Distribution>();
+
+function cacheKey(metric: Metric): string {
+  return metric === 'daily' ? `daily:${todayUtc()}` : metric;
+}
+
+async function distribution(metric: Metric): Promise<Distribution> {
+  const key = cacheKey(metric);
+  const cached = distributions.get(key);
+  if (cached && Date.now() - cached.at < DIST_TTL_MS) return cached;
   const m = metricSql(metric);
-  const n = m.params.length;
-  const rows = await sql<{ scope: Scope; below: number; total: number; mine: number | null }>(
-    `with v as (
-       select x.pid, x.value, p.country, p.age_band
-       from (${m.sql}) x join participants p on p.id = x.pid
-     ), me as (select value, country, age_band from v where pid = $${n + 1})
-     select s.scope,
-       count(v.pid) filter (where v.value < me.value)::int as below,
-       count(v.pid)::int as total,
-       max(me.value) as mine
-     from (values ('global'), ('country'), ('generation')) as s(scope)
-     cross join me
-     left join v on (s.scope = 'global')
-       or (s.scope = 'country' and v.country = me.country)
-       or (s.scope = 'generation' and v.age_band = me.age_band)
-     group by s.scope`,
-    [...m.params, p.id],
+  const rows = await sql<{ pid: string; value: number; country: string; age_band: string }>(
+    `select x.pid, x.value, p.country, p.age_band
+     from (${m.sql}) x join participants p on p.id = x.pid`,
+    m.params,
   );
+  const entries = rows.map((r) => ({ ...r, value: Number(r.value) }));
+  const sorted: Record<string, number[]> = {};
+  const add = (k: string, v: number) => { (sorted[k] ??= []).push(v); };
+  for (const e of entries) {
+    add('global', e.value);
+    add(`country:${e.country}`, e.value);
+    add(`age:${e.age_band}`, e.value);
+  }
+  for (const list of Object.values(sorted)) list.sort((a, b) => a - b);
+  const dist = { at: Date.now(), entries, sorted };
+  // Small distributions are cheap to read and must be exact (a player who
+  // just finished should count); only cache once there are many players.
+  if (entries.length >= DIST_CACHE_MIN) distributions.set(key, dist);
+  for (const k of distributions.keys()) {
+    if (k.startsWith('daily:') && k !== key) distributions.delete(k);
+  }
+  return dist;
+}
+
+// Number of values strictly below v in an ascending list.
+function countBelow(list: number[], v: number): number {
+  let lo = 0;
+  let hi = list.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid] < v) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+async function ownValue(metric: Metric, pid: string): Promise<number | null> {
+  const m = metricSql(metric);
+  const row = await one<{ value: number }>(
+    `select x.value from (${m.sql}) x where x.pid = $${m.params.length + 1}`,
+    [...m.params, pid],
+  );
+  return row ? Number(row.value) : null;
+}
+
+export function percentileOf(list: number[], mine: number, selfInList: boolean) {
+  const below = countBelow(list, mine);
+  const others = list.length - (selfInList ? 1 : 0);
+  return {
+    players: others + 1,
+    percentile: others > 0 ? Math.round((below / others) * 100) : null,
+  };
+}
+
+export async function standing(metric: Metric, p: Participant): Promise<Standing> {
   const empty = { percentile: null, players: 0 };
   const result: Standing = {
     value: null,
     scopes: { global: { ...empty }, country: { ...empty }, generation: { ...empty } },
   };
-  for (const r of rows) {
-    result.value = r.mine === null ? null : Math.round(Number(r.mine));
-    const others = r.total - 1;
-    result.scopes[r.scope] = {
-      players: r.total,
-      percentile: others > 0 ? Math.round((r.below / others) * 100) : null,
-    };
+  const [mine, dist] = await Promise.all([ownValue(metric, p.id), distribution(metric)]);
+  if (mine === null) return result;
+  result.value = Math.round(mine);
+  // The cached list may already contain this player (with an older or the
+  // same value); take it out so they are compared only with others.
+  const cachedSelf = dist.entries.find((e) => e.pid === p.id);
+  const scopes: [Scope, string][] = [
+    ['global', 'global'], ['country', `country:${p.country}`], ['generation', `age:${p.age_band}`],
+  ];
+  for (const [scope, key] of scopes) {
+    let list = dist.sorted[key] ?? [];
+    if (cachedSelf && (key === 'global' || key === `country:${cachedSelf.country}` || key === `age:${cachedSelf.age_band}`)) {
+      const i = list.indexOf(cachedSelf.value);
+      if (i >= 0) list = [...list.slice(0, i), ...list.slice(i + 1)];
+    }
+    result.scopes[scope] = percentileOf(list, mine, false);
   }
   return result;
 }

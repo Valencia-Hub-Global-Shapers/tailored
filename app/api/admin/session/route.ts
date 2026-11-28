@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { readBody } from '@/lib/api';
+import { limited, perIp, readBody } from '@/lib/api';
+import { LIMITS } from '@/lib/ratelimit';
 import { ADMIN_COOKIE, adminEnabled, checkPassword, isAdmin } from '@/lib/admin';
 
 export async function GET(req: Request) {
@@ -9,6 +10,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const blocked = await limited([perIp(req, 'admin', LIMITS.adminLoginPerIp)]);
+  if (blocked) return blocked;
   const body = await readBody(req);
   // Small fixed delay slows down password guessing.
   await new Promise((r) => setTimeout(r, 400));

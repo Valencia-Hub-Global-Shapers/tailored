@@ -79,7 +79,7 @@ app/
 lib/
   ai/                  prompt y cliente de Gemini
   news/                ediciones y RSS de Google News
-  db/                  esquema SQL y driver (Neon o PGlite)
+  db/                  migraciones versionadas y driver (Neon o PGlite)
   content.ts           pool de titulares, caché y edición diaria
   game.ts              partidas, corrección y resúmenes
   standing.ts          percentiles y estadísticas
@@ -156,6 +156,19 @@ actividad, de 1 a 3. Con unas 450 peticiones al día caben del orden de 30 a
 40 países muy activos, o bastantes más con actividad moderada, juegue la
 cantidad de gente que juegue en cada uno.
 
+## Privacidad y protección frente a abusos
+
+- **Edad mínima de 14 años**, como exige la normativa española para que un
+  menor consienta el tratamiento de sus datos. La franja más joven es 14 a 17.
+- **Política de privacidad** en `/es/privacy`: responsable, datos tratados,
+  finalidades, base legal, proveedores, conservación y derechos. Es un
+  borrador razonable, pero **debe revisarlo alguien con formación legal antes
+  del lanzamiento**. Define `NEXT_PUBLIC_CONTACT_EMAIL` para el contacto.
+- **Límites de uso** guardados en la base de datos (por jugador y por IP) para
+  creación de perfiles, partidas, respuestas, lecturas y acceso al panel. Las
+  IP nunca se guardan: solo un código irreversible (`RATE_LIMIT_SALT`) que la
+  tarea diaria borra en menos de 48 horas.
+
 ## Desarrollo local
 
 ```bash
@@ -164,14 +177,30 @@ cp .env.example .env.local   # opcional: añade GEMINI_API_KEY
 npm run dev
 ```
 
-Abre http://localhost:3000. Comprobaciones: `npm run typecheck`,
-`npm run lint` y `npm run build`.
+Abre http://localhost:3000.
+
+### Comprobaciones y tests
+
+| Comando | Qué hace |
+|---|---|
+| `npm run typecheck` | Comprobación de tipos |
+| `npm run lint` | Lint |
+| `npm test` | Tests unitarios y de integración (Vitest, base de datos en memoria, Gemini y Google News simulados) |
+| `npm run build && npm run test:e2e` | Prueba de extremo a extremo con navegador (Playwright): portada, onboarding, partida completa en móvil, panel y privacidad |
+
+Los tests de integración comprueban, entre otras cosas, que la verdad nunca
+llega antes de responder, que no se puede contestar fuera de orden ni la
+partida de otro, cuántas peticiones a Gemini cuesta jugar, que se descartan los
+bulos que nombran a personas reales, el salto de modelo cuando se agota una
+cuota y los límites de uso. GitHub Actions (`.github/workflows/ci.yml`) lo
+ejecuta todo en cada cambio.
 
 ## Despliegue
 
-1. **Neon**: crea un proyecto gratuito y copia la cadena de conexión. El
-   esquema se aplica solo en la primera conexión (o pega
-   `lib/db/schema.sql` en el editor SQL).
+1. **Neon**: crea un proyecto gratuito y copia la cadena de conexión. No hace
+   falta ejecutar nada a mano: las migraciones de `lib/db/migrations.ts` se
+   aplican solas en la primera conexión, en orden y una sola vez (quedan
+   registradas en la tabla `schema_migrations`).
 2. **Gemini**: crea una clave gratuita en https://aistudio.google.com/apikey.
 3. **Vercel**: importa este repositorio y define las variables:
    - `DATABASE_URL`

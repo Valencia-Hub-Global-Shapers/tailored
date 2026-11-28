@@ -9,7 +9,7 @@ export function isLocale(value: string): value is Locale {
 }
 
 export const AGE_BANDS = [
-  'u18', '18-24', '25-34', '35-44', '45-54', '55-64', '65+',
+  '14-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+',
 ] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
 

@@ -80,5 +80,6 @@ export async function getParticipant(id: string): Promise<Participant | null> {
 }
 
 export async function deleteParticipant(id: string): Promise<void> {
+  await sql(`delete from rate_limits where key like $1`, [`%:p:${id}`]);
   await sql(`delete from participants where id = $1`, [id]);
 }

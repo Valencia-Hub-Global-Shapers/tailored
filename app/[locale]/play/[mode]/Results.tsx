@@ -4,30 +4,13 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { PercentileTile, type ScopeStanding } from '@/components/Percentile';
+import { PercentileTile } from '@/components/Percentile';
 import { format, useI18n } from '@/lib/client/I18n';
 import { loadProfile } from '@/lib/client/store';
 import { flag } from '@/lib/geo';
-import type { Confidence, Mode, Technique } from '@/lib/domain';
+import type { Summary } from '@/components/game/types';
 
-export interface Summary {
-  runId: string;
-  mode: Mode;
-  score: number;
-  correct: number;
-  total: number;
-  issue: number | null;
-  grid: { kind: 'real' | 'fake'; correct: boolean }[];
-  calibration: { confidence: Confidence; total: number; correct: number }[];
-  fooledBy: Technique[];
-  bestStreak: number;
-  dailyStreak: number;
-  previousBest: number;
-  standing: {
-    value: number | null;
-    scopes: Record<'global' | 'country' | 'generation', ScopeStanding>;
-  } | null;
-}
+export type { Summary };
 
 function gridCode(summary: Summary): string {
   return summary.grid.map((g) => (g.correct ? '1' : '0')).join('');

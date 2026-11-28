@@ -1,4 +1,5 @@
-import { fail, json, readBody, viewerFrom } from '@/lib/api';
+import { fail, json, limited, perPlayer, readBody, viewerFrom } from '@/lib/api';
+import { LIMITS } from '@/lib/ratelimit';
 import { isConfidence } from '@/lib/domain';
 import { answer, GameError } from '@/lib/game';
 import { isUuid } from '@/lib/players';
@@ -8,6 +9,8 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const viewer = await viewerFrom(req);
   if (!viewer) return fail('unknown_player', 401);
+  const blocked = await limited([perPlayer(viewer.id, 'answer', LIMITS.answerPerPlayer)]);
+  if (blocked) return blocked;
   const body = await readBody(req);
   if (!body || !isUuid(body.runId) || !isUuid(body.itemId)) return fail('invalid_answer');
   if (body.guess !== 'real' && body.guess !== 'fake') return fail('invalid_answer');

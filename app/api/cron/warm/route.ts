@@ -2,6 +2,7 @@ import { json } from '@/lib/api';
 import { dailySet } from '@/lib/content';
 import { sql } from '@/lib/db';
 import { isLocale, todayUtc } from '@/lib/domain';
+import { cleanupRateLimits } from '@/lib/ratelimit';
 
 export const maxDuration = 300;
 
@@ -16,6 +17,7 @@ export async function GET(req: Request) {
     `select distinct r.locale, r.country from runs r
      where r.started_at > now() - interval '7 days' limit 40`,
   );
+  await cleanupRateLimits();
   const day = todayUtc();
   const done: string[] = [];
   for (const s of segments) {

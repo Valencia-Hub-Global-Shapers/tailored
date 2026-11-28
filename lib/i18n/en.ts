@@ -30,6 +30,7 @@ export const en = {
     today: 'Today',
     demo: 'Demo mode: no Gemini key is configured, so you are playing a bundled sample. Headlines marked real are illustrative.',
     error: 'Something went wrong. Please try again.',
+    tooMany: 'Too many requests from this connection. Please wait a few minutes and try again.',
     hoursAgo: '{n} h ago',
     minutesAgo: '{n} min ago',
     daysAgo: '{n} d ago',
@@ -63,7 +64,7 @@ export const en = {
     local: 'Local news',
   },
   ages: {
-    u18: 'Under 18',
+    '14-17': '14 to 17',
     '18-24': '18 to 24',
     '25-34': '25 to 34',
     '35-44': '35 to 44',
@@ -72,7 +73,7 @@ export const en = {
     '65+': '65+',
   },
   generations: {
-    u18: 'Gen Alpha & young Gen Z',
+    '14-17': 'Young Gen Z',
     '18-24': 'Gen Z',
     '25-34': 'Young millennials',
     '35-44': 'Millennials',
@@ -348,7 +349,7 @@ export const en = {
     title: 'Let us take your measurements',
     lead: 'Fakes are written for who you are. Nothing here identifies you.',
     stepOf: 'Step {n} of {total}',
-    age: { title: 'How old are you?', help: 'Disinformation targets each generation differently.' },
+    age: { title: 'How old are you?', help: 'Disinformation targets each generation differently. TAIlored is for people aged 14 and over.' },
     place: {
       title: 'Where do you live?',
       help: 'Real headlines come from your country. Your region tunes local news.',
@@ -500,13 +501,59 @@ export const en = {
   },
   privacy: {
     title: 'Privacy',
-    body: [
-      'TAIlored has no accounts. Your device creates a random identifier, stored in your browser, that links your answers together.',
-      'We store your age group, country, optional region, interests, optional news channels and your answers. We do not collect your name, email, precise location or IP address in our database.',
-      'Your profile is used to choose and write headlines for you, to show where you stand and to publish aggregate, anonymous research on which techniques fool which groups.',
-      'To write fakes we send Google Gemini only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier.',
-      'You can delete all your data at any time from the You page.',
+    updated: 'Last updated: November 2026',
+    intro: 'TAIlored has no accounts and asks for no name or email. This page explains what little we process, why, and how to delete it.',
+    sections: [
+      {
+        h: 'Who is responsible',
+        p: ['The Global Shapers Valencia Hub, a local hub of the Global Shapers Community, an initiative of the World Economic Forum.'],
+      },
+      {
+        h: 'What we process',
+        p: [
+          'A random identifier created by your browser and stored on your device, which links your answers together.',
+          'Your age group, country, optional region, interests and optional news channels.',
+          'Your answers: whether you were right, how sure you were and how long you took.',
+          'We do not ask for your name, email or precise location. We do not store your IP address: to stop abuse we keep only a one-way code derived from it, which is deleted within 48 hours.',
+        ],
+      },
+      {
+        h: 'Why',
+        p: [
+          'To choose and write headlines for you, to show you where you stand, to protect the service against abuse, and to publish aggregate, anonymous research on which techniques fool which groups.',
+        ],
+      },
+      {
+        h: 'Legal basis',
+        p: ['Your consent when you choose to play, which you can withdraw at any time by deleting your data, and our legitimate interest in protecting the service against abuse.'],
+      },
+      {
+        h: 'Minimum age',
+        p: ['TAIlored is for people aged 14 and over. If you are younger, please do not use it.'],
+      },
+      {
+        h: 'Who else is involved',
+        p: [
+          'Vercel hosts the website and Neon hosts the database. Google Gemini writes the fake headlines: it receives only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier. Some of these providers may process data outside the European Union.',
+        ],
+      },
+      {
+        h: 'How long we keep it',
+        p: ['Your answers are kept until you delete them. Figures we publish are aggregated and cannot identify you.'],
+      },
+      {
+        h: 'What is stored on your device',
+        p: ['Your identifier and profile, saved in your browser, and a cookie that remembers your language. There are no advertising or tracking cookies.'],
+      },
+      {
+        h: 'Your rights',
+        p: [
+          'You can see your record and edit your profile on the You page, and delete everything with one button there. For any other request, contact us. You can also complain to your data protection authority (in Spain, the AEPD).',
+        ],
+      },
     ],
+    contact: 'Contact',
+    contactFallback: 'through the Global Shapers Valencia Hub website',
   },
   admin: {
     title: 'Dashboard',

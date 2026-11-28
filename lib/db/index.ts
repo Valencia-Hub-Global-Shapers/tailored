@@ -1,26 +1,70 @@
 import 'server-only';
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { MIGRATIONS } from './migrations';
 
 // One tiny query interface over two drivers: Neon in production
-// (DATABASE_URL set) and an embedded PGlite for zero-setup development.
+// (DATABASE_URL set) and an embedded PGlite for development and tests.
 export type Row = Record<string, unknown>;
 
 interface Driver {
   query(text: string, params?: unknown[]): Promise<Row[]>;
 }
 
-let driverPromise: Promise<Driver> | null = null;
+// A single connection that can run plain multi-statement SQL, used to apply
+// migrations inside one transaction.
+interface Session {
+  exec(text: string): Promise<void>;
+  query(text: string, params?: unknown[]): Promise<Row[]>;
+}
+
+const MIGRATION_LOCK = 727274;
+
+export async function migrate(session: Session): Promise<number[]> {
+  await session.exec('begin');
+  try {
+    await session.query('select pg_advisory_xact_lock($1)', [MIGRATION_LOCK]);
+    await session.exec(`create table if not exists schema_migrations (
+      version integer primary key,
+      name text not null,
+      applied_at timestamptz not null default now()
+    )`);
+    const done = new Set(
+      (await session.query('select version from schema_migrations')).map((r) => Number(r.version)),
+    );
+    const applied: number[] = [];
+    for (const m of MIGRATIONS) {
+      if (done.has(m.version)) continue;
+      await session.exec(m.sql);
+      await session.query('insert into schema_migrations (version, name) values ($1, $2)', [m.version, m.name]);
+      applied.push(m.version);
+    }
+    await session.exec('commit');
+    return applied;
+  } catch (error) {
+    await session.exec('rollback').catch(() => undefined);
+    throw error;
+  }
+}
+
+function pgliteDir(): string {
+  if (process.env.PGLITE_DIR) return process.env.PGLITE_DIR;
+  return process.env.VERCEL ? 'memory://' : path.join(process.cwd(), '.data');
+}
 
 async function createDriver(): Promise<Driver> {
   const url = process.env.DATABASE_URL;
-  const schema = readFileSync(
-    path.join(process.cwd(), 'lib/db/schema.sql'), 'utf8',
-  );
   if (url) {
     const { Pool } = await import('@neondatabase/serverless');
     const pool = new Pool({ connectionString: url });
-    await pool.query(schema);
+    const client = await pool.connect();
+    try {
+      await migrate({
+        exec: async (text) => { await client.query(text); },
+        query: async (text, params = []) => (await client.query(text, params)).rows as Row[],
+      });
+    } finally {
+      client.release();
+    }
     return {
       async query(text, params = []) {
         const result = await pool.query(text, params);
@@ -29,9 +73,11 @@ async function createDriver(): Promise<Driver> {
     };
   }
   const { PGlite } = await import('@electric-sql/pglite');
-  const dataDir = process.env.VERCEL ? 'memory://' : path.join(process.cwd(), '.data');
-  const db = new PGlite(dataDir);
-  await db.exec(schema);
+  const db = new PGlite(pgliteDir());
+  await migrate({
+    exec: async (text) => { await db.exec(text); },
+    query: async (text, params = []) => (await db.query(text, params)).rows as Row[],
+  });
   return {
     async query(text, params = []) {
       const result = await db.query(text, params);
@@ -39,6 +85,8 @@ async function createDriver(): Promise<Driver> {
     },
   };
 }
+
+let driverPromise: Promise<Driver> | null = null;
 
 function driver(): Promise<Driver> {
   if (!driverPromise) {

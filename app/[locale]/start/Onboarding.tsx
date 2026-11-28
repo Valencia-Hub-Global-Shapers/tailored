@@ -8,7 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Wordmark } from '@/components/Wordmark';
 import { format, useI18n } from '@/lib/client/I18n';
 import {
-  loadProfile, newId, saveProfile, syncProfile, type LocalProfile,
+  ApiError, loadProfile, newId, saveProfile, syncProfile, type LocalProfile,
 } from '@/lib/client/store';
 import {
   AGE_BANDS, LOCALES, NEWS_SOURCES, TOPICS, type AgeBand, type Locale,
@@ -44,7 +44,7 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
   const [interests, setInterests] = useState<string[]>(initial?.interests ?? []);
   const [sources, setSources] = useState<string[]>(initial?.sources ?? []);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initial) return;
@@ -73,7 +73,7 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
 
   async function finish() {
     setBusy(true);
-    setError(false);
+    setError(null);
     const profile: LocalProfile = {
       id: initial?.id ?? newId(),
       locale: playLocale,
@@ -88,8 +88,8 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
       await syncProfile(profile);
       const target = next && /^\/(en|es)\/[a-z/]*$/.test(next) ? next : `/${playLocale}/play`;
       router.push(target.replace(/^\/(en|es)/, `/${playLocale}`));
-    } catch {
-      setError(true);
+    } catch (err) {
+      setError(err instanceof ApiError && err.code === 'rate_limited' ? t.common.tooMany : t.common.error);
       setBusy(false);
     }
   }
@@ -222,7 +222,7 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
             </div>
           )}
 
-          {error && <p className="err-note">{t.common.error}</p>}
+          {error && <p className="err-note">{error}</p>}
         </motion.div>
       </AnimatePresence>
 

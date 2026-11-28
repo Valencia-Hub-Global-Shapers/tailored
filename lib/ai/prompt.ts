@@ -13,7 +13,7 @@ const TECHNIQUE_GUIDE: Record<Technique, string> = {
 };
 
 const AGE_LABEL: Record<AgeBand, string> = {
-  u18: 'under 18', '18-24': '18 to 24', '25-34': '25 to 34', '35-44': '35 to 44',
+  '14-17': '14 to 17', '18-24': '18 to 24', '25-34': '25 to 34', '35-44': '35 to 44',
   '45-54': '45 to 54', '55-64': '55 to 64', '65+': '65 or older',
 };
 

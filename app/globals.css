@@ -1603,3 +1603,9 @@ img, svg { display: block; max-width: 100%; }
 .guide-teaser:hover .arrow { transform: translateX(4px); }
 a.tech-pill { color: inherit; text-decoration: none; transition: border-color 0.2s; }
 a.tech-pill:hover { border-color: var(--ink); border-left-color: var(--accent); }
+
+/* ---------- Privacy ---------- */
+.privacy section { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.privacy h2 { font-size: 24px; letter-spacing: -0.01em; }
+.privacy section p { margin-top: 10px; }
+.privacy-updated { margin-top: 8px; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
