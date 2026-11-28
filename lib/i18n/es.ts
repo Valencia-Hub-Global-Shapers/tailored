@@ -132,7 +132,7 @@ export const es: Dict = {
     title1: 'La desinformación',
     title2: 'ya se hace a tu medida.',
     title3: 'Aprende a ver las costuras.',
-    lead: 'La IA puede escribir un bulo convincente para cada edad, ciudad y obsesión. TAIlored usa ese truco al revés: mezcla titulares reales con bulos escritos para ti y después te enseña exactamente cómo se cosieron.',
+    lead: 'La IA puede escribir un bulo convincente para cada edad, ciudad e interés. TAIlored usa ese truco al revés: mezcla titulares reales con bulos escritos para ti y después te enseña exactamente cómo se cosieron.',
     ctaDaily: 'Jugar la edición de hoy',
     ctaHow: 'Cómo funciona',
     facts: '5 titulares · 1 minuto · sin registro',
@@ -205,7 +205,7 @@ export const es: Dict = {
     scienceEyebrow: 'La ciencia',
     scienceTitle: 'Una vacuna, pero para tu criterio.',
     scienceLead: 'La inoculación psicológica, o prebunking, expone a las personas a una dosis atenuada de manipulación y luego la explica. Decenas de estudios, incluidos ensayos de campo con millones de usuarios, muestran que así se detecta mejor después. Hasta ahora el prebunking ha sido de talla única. La desinformación ya no lo es.',
-    scienceClaim: 'TAIlored es, hasta donde sabemos, el primer juego de prebunking abierto y multilingüe que personaliza la dosis.',
+    scienceClaim: 'TAIlored lleva el prebunking un paso más allá: personaliza la dosis. Los bulos se escriben para tu edad, tu lugar y tus intereses, a partir de las noticias reales de cada día.',
     references: [
       {
         authors: 'McGuire, W. J. y Papageorgis, D.',

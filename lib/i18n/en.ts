@@ -203,7 +203,7 @@ export const en = {
     scienceEyebrow: 'The science',
     scienceTitle: 'A vaccine, but for your judgement.',
     scienceLead: 'Psychological inoculation, or prebunking, exposes people to a weakened dose of manipulation, then explains it. Dozens of studies, including field trials with millions of users, show it makes people better at spotting it later. Until now, prebunking has been one-size-fits-all. Disinformation no longer is.',
-    scienceClaim: 'TAIlored is, as far as we know, the first open, multilingual prebunking game that personalises the dose.',
+    scienceClaim: 'TAIlored takes prebunking one step further: it personalises the dose. Fakes are written for your age, your place and your interests, from each day\'s real news.',
     references: [
       {
         authors: 'McGuire, W. J. & Papageorgis, D.',
