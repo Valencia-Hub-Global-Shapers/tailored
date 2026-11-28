@@ -20,8 +20,11 @@ import { hashString, seededRandom, shuffle } from '@/lib/random';
  *   call at most; a Sudden Death refill of 10 fakes is one call).
  * - A per-topic daily cap and a global daily budget (lib/ai/gemini.ts)
  *   bound the number of calls no matter how many people play.
- * - When the budget is spent or the API fails, older fakes (up to 14 days)
- *   are served instead of failing.
+ * - When the budget is spent or the API fails, older fakes (up to 4 months,
+ *   FAKE_MAX_AGE_DAYS) are served instead of failing, newest first.
+ * - Every batch is written with the latest real headlines for that country,
+ *   language and topic as context (never older than a week), so fakes track
+ *   what is happening now. Without current headlines, nothing is generated.
  * - Real headlines come from RSS, which is free; each feed is fetched at
  *   most every few hours per country, language and topic.
  */
@@ -29,7 +32,14 @@ import { hashString, seededRandom, shuffle } from '@/lib/random';
 export type PoolTopic = Topic | 'top' | `local:${string}`;
 
 const FRESH_HOURS = 72;
-const STALE_HOURS = 24 * 14;
+// Fakes are never deleted (answers to them are research data), but they are
+// only served while relevant: fresh ones first, then older ones up to this age.
+function maxFakeAgeHours(): number {
+  const days = Number(process.env.FAKE_MAX_AGE_DAYS);
+  return 24 * (Number.isFinite(days) && days > 0 ? days : 120);
+}
+// Context for generation must be current news: never older than this.
+const EXAMPLE_MAX_HOURS = 24 * 7;
 const REAL_REFRESH_SECONDS = 3 * 3600;
 const PER_TOPIC = 4;
 const DAILY_TOPIC_CAP = 16;
@@ -139,8 +149,9 @@ async function realExamples(seg: Segment, topic: PoolTopic, n = 8): Promise<stri
   const rows = await sql<{ headline: string }>(
     `select headline from items
      where kind = 'real' and locale = $1 and country = $2 and topic = $3
+       and published_at > now() - make_interval(hours => $5)
      order by published_at desc limit $4`,
-    [seg.locale, seg.country, topic, n],
+    [seg.locale, seg.country, topic, n, EXAMPLE_MAX_HOURS],
   );
   return rows.map((r) => r.headline);
 }
@@ -331,7 +342,7 @@ async function fakesWithFallback(
   const fresh = await candidates({ seg, topics, kind: 'fake', participantId: pid, limit, exclude });
   if (fresh.length >= Math.min(limit, 3) || isDemo()) return fresh;
   const old = await candidates({
-    seg, topics: null, kind: 'fake', participantId: pid, hours: STALE_HOURS, limit, exclude,
+    seg, topics: null, kind: 'fake', participantId: pid, hours: maxFakeAgeHours(), limit, exclude,
   });
   const seen = new Set(fresh.map((c) => c.id));
   return [...fresh, ...old.filter((c) => !seen.has(c.id))];

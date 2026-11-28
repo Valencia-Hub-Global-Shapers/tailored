@@ -5,6 +5,7 @@ import { getDict } from '@/lib/i18n';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Icon } from '@/components/Icon';
+import { WithHubLink } from '@/components/HubLink';
 import { HeroStack } from '@/components/landing/HeroStack';
 import { LiveStats } from '@/components/landing/LiveStats';
 
@@ -31,7 +32,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="hero">
           <div className="wrap hero-grid">
             <div className="hero-copy">
-              <div className="eyebrow"><span>{L.eyebrow}</span></div>
+              <div className="eyebrow"><span><WithHubLink text={L.eyebrow} locale={locale} /></span></div>
               <h1>
                 <span className="l1">{L.title1}</span>{' '}
                 <span className="l2">{L.title2}</span>
@@ -206,7 +207,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
             <div className="section-head">
               <Eyebrow no="07">{L.originEyebrow}</Eyebrow>
               <h2>{L.originTitle}</h2>
-              <p>{L.originText}</p>
+              <p><WithHubLink text={L.originText} locale={locale} /></p>
               <p style={{ marginTop: 22 }}>
                 <a className="link" href="https://aiwareness.vercel.app" target="_blank" rel="noreferrer">
                   {L.originLink}
@@ -218,7 +219,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
               <img src="/brand/valencia-hub-logo.png" alt="Global Shapers Community Valencia" style={{ width: 168, height: 'auto' }} />
               <div className="rule" />
               <div className="label">AIwareness → TAIlored</div>
-              <div className="name">{t.footer.project}</div>
+              <div className="name"><WithHubLink text={t.footer.project} locale={locale} /></div>
               <p style={{ fontSize: 14, color: 'var(--muted)' }}>{L.gsNote}</p>
             </div>
           </div>

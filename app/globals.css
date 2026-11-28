@@ -1436,3 +1436,12 @@ img, svg { display: block; max-width: 100%; }
 }
 
 .flip { transform: rotate(180deg); }
+
+.hub-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.hub-link:hover { text-decoration-color: currentColor; }

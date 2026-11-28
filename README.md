@@ -101,8 +101,8 @@ Todo está pensado para gastar el mínimo de peticiones a Gemini:
 - **Topes:** máximo 16 bulos por país, idioma y tema al día, y un presupuesto
   global (`GEMINI_DAILY_BUDGET`, 200 por defecto) por debajo de la cuota
   gratuita. Si Google responde que la cuota está agotada, se usa el modelo de
-  respaldo; si no queda presupuesto, se reutilizan bulos de los últimos 14
-  días y, en último caso, la partida se juega solo con titulares reales.
+  respaldo; si no queda presupuesto, se reutilizan bulos de los últimos 4
+  meses (`FAKE_MAX_AGE_DAYS`), primero los más recientes, y, en último caso, la partida se juega solo con titulares reales.
 - **Titulares reales:** RSS gratuito, cada fuente se consulta como mucho una
   vez cada 3 horas.
 

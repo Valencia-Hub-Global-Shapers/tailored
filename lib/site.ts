@@ -5,3 +5,7 @@ export function siteUrl(): string {
   if (vercel) return `https://${vercel}`;
   return 'http://localhost:3000';
 }
+
+export function hubUrl(locale: string): string {
+  return `https://valencia-hub-global-shapers.github.io/index.html?lang=${locale === 'es' ? 'es' : 'en'}`;
+}
