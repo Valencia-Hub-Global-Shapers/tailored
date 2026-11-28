@@ -89,6 +89,7 @@ components/            tarjeta de noticia, cabecera, percentiles...
 
 ## Documentación
 
+- [Guía de despliegue](docs/despliegue.md): Vercel, Neon y Gemini paso a paso.
 - [Cómo se generan los bulos](docs/como-se-generan-los-bulos.md): qué se le
   envía al modelo, qué devuelve, las 8 técnicas y sus limitaciones.
 
@@ -197,20 +198,10 @@ ejecuta todo en cada cambio.
 
 ## Despliegue
 
-1. **Neon**: crea un proyecto gratuito y copia la cadena de conexión. No hace
-   falta ejecutar nada a mano: las migraciones de `lib/db/migrations.ts` se
-   aplican solas en la primera conexión, en orden y una sola vez (quedan
-   registradas en la tabla `schema_migrations`).
-2. **Gemini**: crea una clave gratuita en https://aistudio.google.com/apikey.
-3. **Vercel**: importa este repositorio y define las variables:
-   - `DATABASE_URL`
-   - `GEMINI_API_KEY`
-   - `GEMINI_DAILY_BUDGET` (opcional, 200 por defecto)
-   - `ADMIN_PASSWORD` (activa el panel del equipo)
-   - `NEXT_PUBLIC_SITE_URL` (la URL pública, para enlaces e imágenes)
-   - `CRON_SECRET` (opcional, protege `/api/cron/warm`)
-4. `vercel.json` programa cada día a las 00:07 UTC la preparación de la
-   Edición Diaria de cada país activo, para que nadie espere a la generación.
+La guía completa, paso a paso, está en
+[docs/despliegue.md](docs/despliegue.md): clave de Gemini en Google AI Studio,
+proyecto en Vercel, base de datos en Neon (región Frankfurt), variables de
+entorno, comprobaciones, configuración recomendada y problemas frecuentes.
 
 ## Hoja de ruta con financiación
 
