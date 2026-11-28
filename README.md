@@ -83,6 +83,25 @@ lib/
 components/            tarjeta de noticia, cabecera, percentiles...
 ```
 
+## Panel del equipo y métricas
+
+En `/es/admin` (o `/en/admin`) hay un panel privado protegido con la
+contraseña de `ADMIN_PASSWORD`. Sin esa variable, el panel está desactivado.
+Se puede filtrar por periodo (7, 30, 90 días, 1 año o todo) y por país.
+
+- **Alcance:** jugadores, titulares juzgados, partidas, países, acierto,
+  bulos cazados, noticias reales creídas y "seguros y equivocados".
+- **Uso:** jugadores y titulares por día, jugadores nuevos, partidas por
+  jugador, cuántos vuelven otro día y cuántos juegan 7 días o más.
+- **Aprendizaje:** acierto en la 1.ª, 2.ª, 3.ª... partida de cada jugador.
+  Es la métrica de impacto: si sube, el entrenamiento funciona.
+- **Quién cae en qué:** mapa de calor de técnica por franja de edad, y tablas
+  por país, edad y modo de juego.
+- **Coste:** peticiones a Gemini por día frente al presupuesto y bulos
+  generados.
+- **Exportación CSV** para informes: resumen por país y edad, y todas las
+  respuestas con el jugador sustituido por un código irreversible.
+
 ## Consumo de la API (plan gratuito)
 
 Todo está pensado para gastar el mínimo de peticiones a Gemini:
@@ -134,6 +153,7 @@ Abre http://localhost:3000. Comprobaciones: `npm run typecheck`,
    - `DATABASE_URL`
    - `GEMINI_API_KEY`
    - `GEMINI_DAILY_BUDGET` (opcional, 200 por defecto)
+   - `ADMIN_PASSWORD` (activa el panel del equipo)
    - `NEXT_PUBLIC_SITE_URL` (la URL pública, para enlaces e imágenes)
    - `CRON_SECRET` (opcional, protege `/api/cron/warm`)
 4. `vercel.json` programa cada día a las 00:07 UTC la preparación de la
