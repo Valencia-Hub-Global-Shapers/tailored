@@ -129,8 +129,8 @@ export const es: Dict = {
   },
   landing: {
     eyebrow: 'Un juego gratuito de prebunking',
-    title1: 'La desinformación ya',
-    title2: 'se hace a tu medida.',
+    title1: 'La desinformación',
+    title2: 'ya se hace a tu medida.',
     title3: 'Aprende a ver las costuras.',
     lead: 'La IA puede escribir un bulo convincente para cada edad, ciudad y obsesión. TAIlored usa ese truco al revés: mezcla titulares reales con bulos escritos para ti y después te enseña exactamente cómo se cosieron.',
     ctaDaily: 'Jugar la edición de hoy',
@@ -414,7 +414,6 @@ export const es: Dict = {
     calibrationHelp: 'Con qué frecuencia acertaste en cada nivel de seguridad.',
     fooledBy: 'Lo que te engañó',
     caughtAll: 'Esta vez nada te ha engañado.',
-    badgesNew: 'Nueva insignia',
     playTrain: 'Seguir entrenando',
     playStreak: 'Probar Muerte Súbita',
     playAgain: 'Jugar otra vez',
@@ -437,8 +436,8 @@ export const es: Dict = {
   },
   standing: {
     eyebrow: 'Tu posición',
-    title: 'Sin nombres. Solo cómo te comparas.',
-    lead: 'TAIlored es anónimo, así que no hay ranking con nombres. Ves a qué porcentaje de jugadores superas: en el mundo, en tu país y en tu generación.',
+    title: '¿Qué tal se te da?',
+    lead: 'El porcentaje de jugadores a los que superas hoy, en Muerte Súbita y en los últimos 30 días. En el mundo, en tu país y en tu generación.',
     metrics: {
       daily: 'La edición de hoy',
       streak: 'Récord en Muerte Súbita',
@@ -452,7 +451,7 @@ export const es: Dict = {
     notYet: {
       daily: 'Juega la edición de hoy para ver tu posición.',
       streak: 'Juega a Muerte Súbita para ver tu posición.',
-      accuracy: 'Juzga {n} titulares para desbloquearlo.',
+      accuracy: 'Juega una partida para ver tu posición.',
     },
     value: { daily: '{v} pts hoy', streak: '{v} seguidos', accuracy: '{v}% de acierto' },
     techniquesTitle: 'Lo que engaña a la gente',
@@ -471,8 +470,8 @@ export const es: Dict = {
       daily: 'Racha diaria',
       best: 'Récord en Muerte Súbita',
     },
-    badges: 'Inmunidades',
-    badgesHelp: 'Caza {n} bulos que usen una técnica para hacerte inmune a ella.',
+    byTechnique: 'Técnica a técnica',
+    byTechniqueHelp: 'Cuántos bulos cazaste de cada técnica. Las de arriba son las que más te la cuelan.',
     weakSpot: 'Tu punto débil',
     profile: 'Tus medidas',
     byok: {

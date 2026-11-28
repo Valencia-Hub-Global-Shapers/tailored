@@ -20,7 +20,6 @@ export interface Summary {
   grid: { kind: 'real' | 'fake'; correct: boolean }[];
   calibration: { confidence: Confidence; total: number; correct: number }[];
   fooledBy: Technique[];
-  newBadges: Technique[];
   bestStreak: number;
   dailyStreak: number;
   previousBest: number;
@@ -153,13 +152,6 @@ export function Results({ summary, onReplay }: { summary: Summary; onReplay?: ()
           </div>
         </div>
       )}
-
-      {summary.newBadges.map((b) => (
-        <div className="badge-new" key={b}>
-          <div className="label">{t.results.badgesNew}</div>
-          <b>{t.techniques[b].name}</b>
-        </div>
-      ))}
 
       <div className="block">
         <h3>{t.results.fooledBy}</h3>

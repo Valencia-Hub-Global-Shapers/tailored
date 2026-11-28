@@ -2,7 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { one, sql } from '@/lib/db';
 import {
-  BADGE_THRESHOLD, DAILY_SIZE, TRAIN_SIZE, issueNumber, scoreAnswer, todayUtc,
+  DAILY_SIZE, TRAIN_SIZE, issueNumber, scoreAnswer, todayUtc,
   type Confidence, type Guess, type Mode, type Technique,
 } from '@/lib/domain';
 import {
@@ -286,7 +286,6 @@ export interface Summary {
   grid: { kind: 'real' | 'fake'; correct: boolean }[];
   calibration: { confidence: Confidence; total: number; correct: number }[];
   fooledBy: Technique[];
-  newBadges: Technique[];
   bestStreak: number;
   dailyStreak: number;
   previousBest: number;
@@ -311,23 +310,6 @@ export async function summarize(runId: string, p: Participant): Promise<Summary>
   const fooledBy = [...new Set(rows
     .filter((r) => r.kind === 'fake' && !r.correct && r.technique)
     .map((r) => r.technique as Technique))];
-
-  // A badge is new if this run pushed a technique over the threshold.
-  const caughtHere = rows.filter((r) => r.kind === 'fake' && r.correct && r.technique);
-  const newBadges: Technique[] = [];
-  if (caughtHere.length) {
-    const totals = await sql<{ technique: Technique; n: number }>(
-      `select i.technique, count(*)::int as n from answers a join items i on i.id = a.item_id
-       where a.participant_id = $1 and i.kind = 'fake' and a.correct
-       group by i.technique`,
-      [p.id],
-    );
-    for (const t of new Set(caughtHere.map((r) => r.technique as Technique))) {
-      const total = totals.find((x) => x.technique === t)?.n ?? 0;
-      const here = caughtHere.filter((r) => r.technique === t).length;
-      if (total >= BADGE_THRESHOLD && total - here < BADGE_THRESHOLD) newBadges.push(t);
-    }
-  }
 
   const fresh = await one<{ best_streak: number; daily_streak: number }>(
     `select best_streak, daily_streak from participants where id = $1`, [p.id],
@@ -354,7 +336,6 @@ export async function summarize(runId: string, p: Participant): Promise<Summary>
     grid: rows.map((r) => ({ kind: r.kind, correct: r.correct })),
     calibration,
     fooledBy,
-    newBadges,
     bestStreak: fresh?.best_streak ?? 0,
     dailyStreak: fresh?.daily_streak ?? 0,
     previousBest,

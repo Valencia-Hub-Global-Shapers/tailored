@@ -24,10 +24,10 @@ imágenes generadas por IA a resistir la desinformación personalizada.
     dificultad creciente según el acierto histórico de cada titular.
 - **Seguridad en cada respuesta** (a ojo / bastante / segurísimo): puntúa la
   calibración, no solo el acierto.
-- **Tu posición en percentiles**, sin nombres: en el mundo, en tu país y en tu
+- **Tu posición en percentiles**: en el mundo, en tu país y en tu
   generación, para la edición de hoy, Muerte Súbita y el acierto a 30 días.
   Más un panel de qué técnicas engañan más, en el mundo y en tu país.
-- **Inmunidades**: insignias por cazar 5 bulos de cada técnica.
+- **Técnica a técnica**: cuántos bulos cazas de cada técnica, para ver cuál te la cuela más.
 - **Compartir**: menú nativo del móvil, WhatsApp, X, imagen para stories
   (1080×1920) y vista previa de enlace generada al vuelo. Los bulos nunca se
   comparten, solo la puntuación.
@@ -123,7 +123,7 @@ innovación), la plataforma crecería así:
 | Texto | Pools por segmento cada 72 h; BYOK para generación personal | Generación en tiempo real para todos, varios modelos, revisión humana de muestras |
 | Imágenes | AIwareness como proyecto hermano | Imágenes generadas a medida para cada bulo (tarjetas de redes, capturas falsas) |
 | Nuevos formatos | Titulares | Audios falsos (estafas de voz por WhatsApp), vídeos cortos, simulación de chats y feeds |
-| Pedagogía | Explicación por técnica, inmunidades | Dificultad adaptativa por jugador, modo "crea tú el bulo", kits para colegios y talleres |
+| Pedagogía | Explicación por técnica tras cada respuesta | Dificultad adaptativa por jugador, modo "crea tú el bulo", kits para colegios y talleres |
 | Idiomas | Inglés y castellano | Más idiomas con revisión nativa, empezando por los de la red de hubs |
 | Impacto | Datos agregados anónimos | Estudio con universidad (grupo control, seguimiento a 3 meses) e informe anual global |
 

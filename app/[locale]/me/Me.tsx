@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { Icon } from '@/components/Icon';
-import { format, useI18n } from '@/lib/client/I18n';
+import { useI18n } from '@/lib/client/I18n';
 import {
   api, clearProfile, loadGeminiKey, loadProfile, saveGeminiKey, type LocalProfile,
 } from '@/lib/client/store';
 import { playerApi, useHydrated } from '@/lib/client/useProfile';
-import { BADGE_THRESHOLD, TECHNIQUES, type Technique } from '@/lib/domain';
+import { TECHNIQUES, type Technique } from '@/lib/domain';
 import { countryName, flag, regionName } from '@/lib/geo';
 
 interface MeData {
@@ -73,6 +73,13 @@ function MeInner() {
   }
 
   const stats = data?.stats;
+  const seen = TECHNIQUES
+    .map((tech) => {
+      const caught = stats?.caught[tech] ?? 0;
+      return { tech, caught, total: caught + (stats?.fooled[tech] ?? 0) };
+    })
+    .filter((r) => r.total > 0)
+    .sort((a, b) => a.caught / a.total - b.caught / b.total);
   const weak = stats
     ? (Object.entries(stats.fooled) as [Technique, number][]).sort((a, b) => b[1] - a[1])[0]
     : undefined;
@@ -101,23 +108,23 @@ function MeInner() {
         </div>
       )}
 
-      <div className="block">
-        <h3>{t.me.badges}</h3>
-        <p className="block-help">{format(t.me.badgesHelp, { n: BADGE_THRESHOLD })}</p>
-        <div className="badges">
-          {TECHNIQUES.map((tech) => {
-            const caught = stats?.caught[tech] ?? 0;
-            const won = caught >= BADGE_THRESHOLD;
-            return (
-              <div key={tech} className={`badge ${won ? 'won' : 'locked'}`}>
-                <span className="t">{t.techniques[tech].name}</span>
-                <div className="pbar"><i style={{ width: `${Math.min(100, (caught / BADGE_THRESHOLD) * 100)}%` }} /></div>
-                <span className="p">{Math.min(caught, BADGE_THRESHOLD)}/{BADGE_THRESHOLD}</span>
+      {seen.length > 0 && (
+        <div className="block">
+          <h3>{t.me.byTechnique}</h3>
+          <p className="block-help">{t.me.byTechniqueHelp}</p>
+          <div className="tech-bars">
+            {seen.map(({ tech, caught, total }) => (
+              <div className="tech-bar" key={tech}>
+                <div className="tech-bar-head">
+                  <span>{t.techniques[tech].name}</span>
+                  <span className="tnum">{caught}/{total}</span>
+                </div>
+                <div className="bar"><i style={{ width: `${(caught / total) * 100}%` }} /></div>
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <section className="panel">
         <h3>{t.me.profile}</h3>

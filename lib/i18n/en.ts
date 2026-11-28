@@ -412,7 +412,6 @@ export const en = {
     calibrationHelp: 'How often you were right at each confidence level.',
     fooledBy: 'What fooled you',
     caughtAll: 'Nothing fooled you this time.',
-    badgesNew: 'New badge',
     playTrain: 'Keep training',
     playStreak: 'Try Sudden Death',
     playAgain: 'Play again',
@@ -435,8 +434,8 @@ export const en = {
   },
   standing: {
     eyebrow: 'Where you stand',
-    title: 'No names. Just how you compare.',
-    lead: 'TAIlored is anonymous, so there is no leaderboard of names. You see the share of players you beat, worldwide, in your country and in your generation.',
+    title: 'How sharp is your eye?',
+    lead: 'The share of players you beat today, in Sudden Death and over the last 30 days. Worldwide, in your country and in your generation.',
     metrics: {
       daily: "Today's edition",
       streak: 'Best Sudden Death',
@@ -450,7 +449,7 @@ export const en = {
     notYet: {
       daily: "Play today's edition to see where you stand.",
       streak: 'Play Sudden Death to see where you stand.',
-      accuracy: 'Judge {n} headlines to unlock this.',
+      accuracy: 'Play a round to see where you stand.',
     },
     value: { daily: '{v} pts today', streak: '{v} in a row', accuracy: '{v}% right' },
     techniquesTitle: 'What fools people',
@@ -469,8 +468,8 @@ export const en = {
       daily: 'Daily streak',
       best: 'Best Sudden Death',
     },
-    badges: 'Immunities',
-    badgesHelp: 'Catch {n} fakes that use a technique to become immune to it.',
+    byTechnique: 'Technique by technique',
+    byTechniqueHelp: 'How many fakes you caught with each technique. The ones at the top are the ones that get you.',
     weakSpot: 'Your weak spot',
     profile: 'Your measurements',
     byok: {

@@ -375,18 +375,24 @@ img, svg { display: block; max-width: 100%; }
   align-items: center;
 }
 .hero h1 {
-  font-size: clamp(2.7rem, 9.6vw, 5.9rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
   margin-top: 22px;
+  /* Sized to the column so each of the two lines always fits on one row. */
+  font-size: min(4.6rem, 12.4cqi);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
 }
-.hero h1 .l2 { color: var(--accent); font-style: italic; }
-.hero h1 .l3 {
-  display: block;
-  margin-top: 0.22em;
-  font-size: 0.5em;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.hero-copy { container-type: inline-size; }
+.hero h1 .l1,
+.hero h1 .l2 { display: block; }
+.hero h1 .l1 { white-space: nowrap; }
+.hero h1 .l2 { text-wrap: balance; }
+.hero h1 .l2 { color: var(--accent); font-style: italic; letter-spacing: -0.02em; }
+.hero-sub {
+  margin-top: 18px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 4.6vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
   color: var(--ink-soft);
 }
 .hero-lead {
@@ -405,7 +411,7 @@ img, svg { display: block; max-width: 100%; }
 }
 @media (min-width: 980px) {
   .hero { padding-top: 72px; }
-  .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 56px; }
+  .hero-grid { grid-template-columns: 1.3fr 0.7fr; gap: 48px; }
 }
 
 /* Card stack in the hero */
@@ -1306,15 +1312,6 @@ img, svg { display: block; max-width: 100%; }
 .tech-pill span { font-size: 14px; }
 .actions { display: grid; gap: 10px; margin-top: 32px; }
 .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.badge-new {
-  margin-top: 24px;
-  padding: 18px;
-  border-radius: var(--r-lg);
-  background: var(--blue-deep);
-  color: var(--on-blue);
-}
-.badge-new .label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
-.badge-new b { display: block; margin-top: 6px; font-family: var(--font-display); font-weight: 400; font-size: 24px; color: #fff; }
 
 /* ---------- Standing (percentiles) ---------- */
 .metric { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--ink); }
@@ -1393,25 +1390,6 @@ img, svg { display: block; max-width: 100%; }
 .results-standing .pct { padding: 14px 0; }
 
 /* ---------- Me ---------- */
-.badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
-.badge {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--card);
-  display: grid;
-  gap: 8px;
-}
-.badge .t { font-family: var(--font-display); font-size: 18px; line-height: 1.15; color: var(--ink); }
-.badge.locked { opacity: 0.62; }
-.badge.won { border-color: var(--blue-deep); background: var(--blue-deep); }
-.badge.won .t { color: #fff; }
-.badge.won .p { color: var(--gold); }
-.badge .p { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pbar { height: 4px; border-radius: 2px; background: var(--paper-2); overflow: hidden; }
-.pbar i { display: block; height: 100%; background: var(--accent); }
-.badge.won .pbar { background: rgba(255, 255, 255, 0.15); }
-.badge.won .pbar i { background: var(--gold); }
 .panel {
   margin-top: 32px;
   padding: 20px;

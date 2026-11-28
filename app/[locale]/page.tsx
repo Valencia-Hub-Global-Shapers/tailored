@@ -30,12 +30,13 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
       <main>
         <section className="hero">
           <div className="wrap hero-grid">
-            <div>
+            <div className="hero-copy">
               <div className="eyebrow"><span>{L.eyebrow}</span></div>
               <h1>
-                {L.title1} <span className="l2">{L.title2}</span>
-                <span className="l3">{L.title3}</span>
+                <span className="l1">{L.title1}</span>{' '}
+                <span className="l2">{L.title2}</span>
               </h1>
+              <p className="hero-sub">{L.title3}</p>
               <p className="hero-lead">{L.lead}</p>
               <div className="hero-cta">
                 <Link className="btn btn-accent btn-lg" href={`/${locale}/play/daily`}>

@@ -10,7 +10,7 @@ import type { Participant } from '@/lib/players';
 export type Metric = 'daily' | 'streak' | 'accuracy';
 export type Scope = 'global' | 'country' | 'generation';
 
-export const MIN_ACCURACY_ANSWERS = 10;
+export const MIN_ACCURACY_ANSWERS = 3;
 
 export interface Standing {
   value: number | null;

@@ -74,6 +74,3 @@ export function issueNumber(day: string): number {
   return Math.max(1, Math.floor(ms / 86_400_000) + 1);
 }
 
-export const BADGE_THRESHOLD = 5;
-export const STREAK_BADGES = [5, 10, 25, 50] as const;
-export const DAILY_BADGES = [3, 7, 30] as const;

@@ -79,7 +79,7 @@ export function Standing() {
                   </div>
                 ) : (
                   <div className="metric-empty">
-                    <p>{format(t.standing.notYet[metric], { n: 10 })}</p>
+                    <p>{t.standing.notYet[metric]}</p>
                     <Link className="btn btn-ghost" href={`/${locale}/play/${PLAY_HREF[metric]}`}>
                       {t.standing.play}
                       <Icon name="arrow" size={16} className="arrow" />
