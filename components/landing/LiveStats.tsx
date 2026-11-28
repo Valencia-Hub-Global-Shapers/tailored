@@ -12,7 +12,10 @@ interface Stats {
   topTechnique: { technique: Technique; fooled: number } | null;
 }
 
-export function LiveStats() {
+// Hidden until there is enough activity to be worth showing.
+const MIN_ANSWERS = 50;
+
+export function LiveStats({ children }: { children: React.ReactNode }) {
   const { locale, t } = useI18n();
   const [stats, setStats] = useState<Stats | null>(null);
 
@@ -23,33 +26,39 @@ export function LiveStats() {
       .catch(() => setStats(null));
   }, []);
 
-  const n = (v: number | undefined) => (v === undefined ? '·' : v.toLocaleString(locale));
-  const top = stats?.topTechnique;
+  if (!stats || stats.answers < MIN_ANSWERS) return null;
+  const n = (v: number) => v.toLocaleString(locale);
+  const top = stats.topTechnique;
   return (
-    <div className="live">
-      <div>
-        <b className="tnum">{n(stats?.players)}</b>
-        <span>{t.landing.live.players}</span>
+    <section className="section" id="live">
+      <div className="wrap">
+        {children}
+        <div className="live">
+          <div>
+            <b className="tnum">{n(stats.players)}</b>
+            <span>{t.landing.live.players}</span>
+          </div>
+          <div>
+            <b className="tnum">{n(stats.answers)}</b>
+            <span>{t.landing.live.answers}</span>
+          </div>
+          <div>
+            <b className="tnum">{`${stats.accuracy}%`}</b>
+            <span>{t.landing.live.accuracy}</span>
+          </div>
+          <div>
+            <b className="tnum">{n(stats.countries)}</b>
+            <span>{t.landing.live.countries}</span>
+          </div>
+          <div className="wide">
+            <b>{top ? t.techniques[top.technique].name : '·'}</b>
+            <span>
+              {t.landing.live.fooledBy}
+              {top ? ` · ${top.fooled}%` : ''}
+            </span>
+          </div>
+        </div>
       </div>
-      <div>
-        <b className="tnum">{n(stats?.answers)}</b>
-        <span>{t.landing.live.answers}</span>
-      </div>
-      <div>
-        <b className="tnum">{stats ? `${stats.accuracy}%` : '·'}</b>
-        <span>{t.landing.live.accuracy}</span>
-      </div>
-      <div>
-        <b className="tnum">{n(stats?.countries)}</b>
-        <span>{t.landing.live.countries}</span>
-      </div>
-      <div className="wide">
-        <b>{top ? t.techniques[top.technique].name : '·'}</b>
-        <span>
-          {t.landing.live.fooledBy}
-          {top ? ` · ${top.fooled}%` : ''}
-        </span>
-      </div>
-    </div>
+    </section>
   );
 }

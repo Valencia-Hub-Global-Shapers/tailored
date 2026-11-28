@@ -331,36 +331,48 @@ img, svg { display: block; max-width: 100%; }
 .site-footer {
   background: var(--blue-deep);
   color: var(--on-blue);
-  padding: 56px 0 40px;
+  padding: 36px 0 22px;
   font-size: 14px;
 }
-.site-footer .wordmark { color: #fff; font-size: 30px; }
+.site-footer .wordmark { color: #fff; font-size: 26px; }
 .site-footer .wordmark .ai { color: var(--gold); }
-.footer-grid {
+.footer-main {
   display: grid;
-  gap: 32px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 20px 24px;
 }
-.footer-brand { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
-.footer-brand img { height: 72px; width: auto; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.footer-id { display: grid; gap: 4px; }
+.footer-id p { color: var(--on-blue); }
+.footer-id .hub-link { color: #fff; }
+.footer-logo { grid-row: 1; grid-column: 2; display: block; }
+.footer-logo img { height: 52px; width: auto; opacity: 0.92; transition: opacity 0.2s; }
+.footer-logo:hover img { opacity: 1; }
+.footer-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
 .footer-links a { color: #fff; text-decoration: none; opacity: 0.86; }
 .footer-links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 .footer-bottom {
-  margin-top: 40px;
-  padding-top: 20px;
+  margin-top: 22px;
+  padding-top: 16px;
   border-top: 1px solid var(--line-on-blue);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px 24px;
-  font-size: 12px;
+  gap: 6px 24px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--on-blue-dim);
 }
 @media (min-width: 900px) {
-  .footer-grid { grid-template-columns: 1.4fr 1fr; align-items: end; }
-  .footer-links { justify-content: flex-end; }
+  .footer-main { grid-template-columns: auto 1fr auto; gap: 40px; }
+  .footer-links { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+  .footer-logo { grid-column: 3; }
 }
 
 /* ---------- Landing: hero ---------- */
@@ -456,7 +468,7 @@ img, svg { display: block; max-width: 100%; }
 }
 
 /* ---------- Landing: sections ---------- */
-.section { padding: 88px 0; }
+.section { padding: 72px 0; }
 .section + .section { border-top: 1px solid var(--line); }
 .section-head { max-width: 46rem; }
 .section-head h2 {
@@ -466,7 +478,7 @@ img, svg { display: block; max-width: 100%; }
 }
 .section-head p { margin-top: 18px; font-size: 18px; }
 @media (min-width: 900px) {
-  .section { padding: 120px 0; }
+  .section { padding: 96px 0; }
 }
 
 .stats {

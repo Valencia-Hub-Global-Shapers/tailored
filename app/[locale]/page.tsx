@@ -9,10 +9,10 @@ import { WithHubLink } from '@/components/HubLink';
 import { HeroStack } from '@/components/landing/HeroStack';
 import { LiveStats } from '@/components/landing/LiveStats';
 
-function Eyebrow({ no, children, dark }: { no: string; children: React.ReactNode; dark?: boolean }) {
+function Eyebrow({ no, children, dark }: { no?: string; children: React.ReactNode; dark?: boolean }) {
   return (
     <div className={`eyebrow${dark ? ' on-dark' : ''}`}>
-      <span className="no">{no}</span>
+      {no && <span className="no">{no}</span>}
       <span>{children}</span>
     </div>
   );
@@ -174,20 +174,17 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
           </div>
         </section>
 
-        <section className="section" id="live">
-          <div className="wrap">
-            <div className="section-head">
-              <Eyebrow no="05">{L.liveEyebrow}</Eyebrow>
-              <h2>{L.liveTitle}</h2>
-            </div>
-            <LiveStats />
+        <LiveStats>
+          <div className="section-head">
+            <Eyebrow>{L.liveEyebrow}</Eyebrow>
+            <h2>{L.liveTitle}</h2>
           </div>
-        </section>
+        </LiveStats>
 
         <section className="section" id="rules">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="06">{L.rulesEyebrow}</Eyebrow>
+              <Eyebrow no="05">{L.rulesEyebrow}</Eyebrow>
               <h2>{L.rulesTitle}</h2>
             </div>
             <div className="rules">
@@ -205,7 +202,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="section" id="origin">
           <div className="wrap origin">
             <div className="section-head">
-              <Eyebrow no="07">{L.originEyebrow}</Eyebrow>
+              <Eyebrow no="06">{L.originEyebrow}</Eyebrow>
               <h2>{L.originTitle}</h2>
               <p><WithHubLink text={L.originText} locale={locale} /></p>
               <p style={{ marginTop: 22 }}>
@@ -228,7 +225,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="section" id="faq">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="08">{L.faqEyebrow}</Eyebrow>
+              <Eyebrow no="07">{L.faqEyebrow}</Eyebrow>
               <h2>{L.faqTitle}</h2>
             </div>
             <div className="faq">
