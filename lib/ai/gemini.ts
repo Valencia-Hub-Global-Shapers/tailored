@@ -1,5 +1,5 @@
 import 'server-only';
-import { one } from '@/lib/db';
+import { one, sql } from '@/lib/db';
 import { AGE_BANDS, isTechnique, todayUtc, type AgeBand, type Technique } from '@/lib/domain';
 import { buildPrompt, responseSchema, type BatchRequest } from './prompt';
 
@@ -20,17 +20,54 @@ export function serverKey(): string | null {
   return process.env.GEMINI_API_KEY || null;
 }
 
-// Primary model first; the lighter one takes over when the primary's free
-// quota runs out (HTTP 429) or it is overloaded (503).
-function models(): string[] {
-  const primary = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-  const fallback = process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-flash-lite-latest';
-  return fallback && fallback !== primary ? [primary, fallback] : [primary];
+/*
+ * Free-tier quotas are per Google Cloud project and much tighter for Flash
+ * than for Flash-Lite (late 2026 readings: Flash about 20 requests a day,
+ * Flash-Lite about 500). So Flash-Lite does the bulk of the work and Flash
+ * is kept for the Daily Edition, the most visible content (one request per
+ * country a day). Check the live numbers in AI Studio and tune with env vars.
+ */
+export type Purpose = 'daily' | 'bulk';
+
+function models(purpose: Purpose): string[] {
+  const bulk = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+  const daily = process.env.GEMINI_DAILY_MODEL ?? 'gemini-flash-latest';
+  const list = purpose === 'daily' && daily ? [daily, bulk] : [bulk];
+  const fallback = process.env.GEMINI_FALLBACK_MODEL;
+  if (fallback) list.push(fallback);
+  return [...new Set(list)];
 }
 
 export function dailyBudget(): number {
   const n = Number(process.env.GEMINI_DAILY_BUDGET);
-  return Number.isFinite(n) && n > 0 ? n : 200;
+  return Number.isFinite(n) && n > 0 ? n : 450;
+}
+
+// Seconds until the next midnight in Pacific time, when Google resets
+// daily quotas.
+function secondsToQuotaReset(): number {
+  const now = new Date();
+  const pt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+  const next = new Date(pt);
+  next.setHours(24, 0, 0, 0);
+  return Math.max(60, Math.round((next.getTime() - pt.getTime()) / 1000) + 60);
+}
+
+// After a quota error, a model is skipped until its quota comes back
+// instead of being retried on every request.
+async function modelBlocked(model: string): Promise<boolean> {
+  const row = await one(`select 1 from gen_locks where key = $1 and until > now()`, [`quota:${model}`]);
+  return row !== null;
+}
+
+async function blockModel(model: string, detail: string): Promise<void> {
+  const daily = /per ?day|PerDay|daily/i.test(detail);
+  const seconds = daily ? secondsToQuotaReset() : 60;
+  await sql(
+    `insert into gen_locks (key, until) values ($1, now() + make_interval(secs => $2))
+     on conflict (key) do update set until = excluded.until`,
+    [`quota:${model}`, seconds],
+  );
 }
 
 // Atomically reserves one call from today's budget. Returns false once the
@@ -83,7 +120,7 @@ async function callModel(
 }
 
 // One request produces fakes for every topic in the batch.
-export async function generateBatch(req: BatchRequest): Promise<FakeDraft[]> {
+export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'): Promise<FakeDraft[]> {
   const apiKey = serverKey();
   if (!apiKey) throw new AiUnavailableError('no key');
   if (!(await reserveCall())) throw new AiUnavailableError('daily budget spent');
@@ -92,19 +129,23 @@ export async function generateBatch(req: BatchRequest): Promise<FakeDraft[]> {
   const keys = req.topics.map((t) => t.key);
   let res: Response | null = null;
   let used = '';
-  for (const model of models()) {
+  let lastError = 'all models are over quota';
+  for (const model of models(purpose)) {
+    if (await modelBlocked(model)) continue;
     res = await callModel(model, apiKey, prompt, responseSchema(keys), true);
     if (res.status === 400) {
       // Some models do not accept a zero thinking budget; retry as-is.
       res = await callModel(model, apiKey, prompt, responseSchema(keys), false);
     }
     used = model;
-    if (res.ok || (res.status !== 429 && res.status !== 503 && res.status !== 404)) break;
+    if (res.ok) break;
+    const detail = await res.text().catch(() => '');
+    lastError = `gemini ${model} ${res.status}: ${detail.slice(0, 300)}`;
+    if (res.status === 429) await blockModel(model, detail);
+    else if (res.status !== 503 && res.status !== 404) break;
+    res = null;
   }
-  if (!res || !res.ok) {
-    const detail = res ? await res.text().catch(() => '') : '';
-    throw new AiUnavailableError(`gemini ${res?.status}: ${detail.slice(0, 300)}`);
-  }
+  if (!res || !res.ok) throw new AiUnavailableError(lastError);
 
   const data = await res.json();
   const text: string = data?.candidates?.[0]?.content?.parts

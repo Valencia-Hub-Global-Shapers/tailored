@@ -210,6 +210,7 @@ export async function ensureFakes(opts: {
   focusAge?: AgeBand | null;
   perTopic?: number;
   freshHours?: number;
+  purpose?: 'daily' | 'bulk';
 }): Promise<void> {
   if (isDemo() || !opts.topics.length) return;
   const seg = opts.seg;
@@ -252,7 +253,7 @@ export async function ensureFakes(opts: {
       regionName: seg.region ? regionName(seg.country, seg.region) : undefined,
       topics: requests,
       focusAge: opts.focusAge ?? null,
-    });
+    }, opts.purpose ?? 'bulk');
     for (const f of drafts) {
       await sql(
         `insert into items (id, kind, locale, country, topic, age_band, headline, published_at,
@@ -462,6 +463,7 @@ export async function dailySet(seg: Segment, day: string): Promise<string[]> {
     // Fresh fakes about today's news: one request per country and language.
     await ensureFakes({
       seg: base, topics: ['top'], need: fakeCount, perTopic: fakeCount + 1, freshHours: 20,
+      purpose: 'daily',
     });
     reals = await candidates({ seg: base, topics: ['top'], kind: 'real', participantId: NOBODY, hours: 48, limit: 30 });
     const todays = await candidates({ seg: base, topics: ['top'], kind: 'fake', participantId: NOBODY, hours: 20, limit: 30 });

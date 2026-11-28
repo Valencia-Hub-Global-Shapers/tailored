@@ -117,11 +117,15 @@ Todo está pensado para gastar el mínimo de peticiones a Gemini:
   intereses no gasta nada.
 - **Muerte Súbita:** lotes de unos 10 bulos. Cuando quedan menos de 5 sin
   ver, el siguiente lote se genera en segundo plano, sin esperas.
+- **Modelos:** Flash-Lite hace casi todo el trabajo porque tiene la cuota
+  gratuita más amplia. Flash se reserva para la Edición Diaria mientras le
+  quede cuota. Un modelo que devuelve "cuota diaria agotada" no se vuelve a
+  llamar hasta que Google la reinicia (medianoche, hora del Pacífico).
 - **Topes:** máximo 16 bulos por país, idioma y tema al día, y un presupuesto
-  global (`GEMINI_DAILY_BUDGET`, 200 por defecto) por debajo de la cuota
-  gratuita. Si Google responde que la cuota está agotada, se usa el modelo de
-  respaldo; si no queda presupuesto, se reutilizan bulos de los últimos 4
-  meses (`FAKE_MAX_AGE_DAYS`), primero los más recientes, y, en último caso, la partida se juega solo con titulares reales.
+  propio (`GEMINI_DAILY_BUDGET`, 450 por defecto) por debajo de la cuota
+  gratuita. Si no queda presupuesto, se reutilizan bulos de los últimos 4
+  meses (`FAKE_MAX_AGE_DAYS`), primero los más recientes, y en último caso la
+  partida se juega solo con titulares reales.
 - **Titulares reales:** RSS gratuito, cada fuente se consulta como mucho una
   vez cada 3 horas.
 
@@ -129,8 +133,19 @@ Prueba con servicios simulados: 3 jugadores de España y 1 de México jugando la
 edición diaria y el entrenamiento costaron 3 peticiones en total; 40
 respuestas seguidas de Muerte Súbita, 2 peticiones más.
 
-Las cuotas gratuitas de Google cambian; consulta las vigentes en
-https://aistudio.google.com y ajusta `GEMINI_DAILY_BUDGET` en consecuencia.
+**Cuotas gratuitas (lecturas de AI Studio de finales de 2026, sin confirmar
+en la documentación oficial):** Flash unas 20 peticiones al día y 5 por
+minuto; Flash-Lite unas 500 al día y 15 por minuto. Son por proyecto de Google
+Cloud, no por clave. Google las cambia sin avisar: compruébalas en
+https://aistudio.google.com y ajusta `GEMINI_DAILY_BUDGET`.
+
+**Capacidad estimada:** el gasto depende del número de países e idiomas
+activos y de los temas que se juegan, no del número de jugadores. Un país
+con mucha actividad consume unas 10 a 15 peticiones al día (1 de la Edición
+Diaria, varias de Entrenamiento y recargas de Muerte Súbita); uno con poca
+actividad, de 1 a 3. Con unas 450 peticiones al día caben del orden de 30 a
+40 países muy activos, o bastantes más con actividad moderada, juegue la
+cantidad de gente que juegue en cada uno.
 
 ## Desarrollo local
 
