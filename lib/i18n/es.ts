@@ -128,14 +128,14 @@ export const es: Dict = {
     },
   },
   landing: {
-    eyebrow: 'Un juego gratuito de prebunking',
+    eyebrow: 'Una iniciativa de Global Shapers Valencia',
     title1: 'La desinformación',
     title2: 'ya se hace a tu medida.',
     title3: 'Aprende a ver las costuras.',
     lead: 'La IA puede escribir un bulo convincente para cada edad, ciudad y obsesión. TAIlored usa ese truco al revés: mezcla titulares reales con bulos escritos para ti y después te enseña exactamente cómo se cosieron.',
     ctaDaily: 'Jugar la edición de hoy',
     ctaHow: 'Cómo funciona',
-    facts: '5 titulares · 2 minutos · sin registro',
+    facts: '5 titulares · 1 minuto · sin registro',
     ticker: [
       'Cebo emocional', 'Autoridad prestada', 'Cifras inventadas', 'Nosotros contra ellos',
       'Falsa urgencia', 'El hecho retorcido', 'Complot oculto', 'Matar al mensajero',
@@ -169,7 +169,7 @@ export const es: Dict = {
       },
     ],
     howEyebrow: 'Cómo funciona',
-    howTitle: 'Tres pruebas. Unos dos minutos.',
+    howTitle: 'Tres pruebas. Un minuto.',
     steps: [
       {
         title: 'Te tomamos medidas',
@@ -204,7 +204,7 @@ export const es: Dict = {
     modeUnits: { daily: 'al día', train: 'por ronda', streak: 'hasta que falles' },
     scienceEyebrow: 'La ciencia',
     scienceTitle: 'Una vacuna, pero para tu criterio.',
-    scienceLead: 'La inoculación psicológica expone a las personas a una dosis atenuada de manipulación y luego la explica. Decenas de estudios, incluidos ensayos de campo con millones de usuarios, muestran que así se detecta mejor después. Hasta ahora el prebunking ha sido de talla única. La desinformación ya no lo es.',
+    scienceLead: 'La inoculación psicológica, o prebunking, expone a las personas a una dosis atenuada de manipulación y luego la explica. Decenas de estudios, incluidos ensayos de campo con millones de usuarios, muestran que así se detecta mejor después. Hasta ahora el prebunking ha sido de talla única. La desinformación ya no lo es.',
     scienceClaim: 'TAIlored es, hasta donde sabemos, el primer juego de prebunking abierto y multilingüe que personaliza la dosis.',
     references: [
       {
@@ -342,7 +342,7 @@ export const es: Dict = {
         a: 'Sí. Pega una clave gratuita de Gemini en la página Tú y el Entrenamiento a Medida escribirá bulos nuevos solo para ti, con tu perfil completo. La clave se queda en tu navegador y solo viaja con tus propias peticiones; nunca la guardamos en nuestros servidores.',
       },
     ],
-    finalTitle: 'Dos minutos al día. Una mentira menos que te siente bien.',
+    finalTitle: 'Un minuto al día. Una mentira menos que te siente bien.',
     finalCta: 'Empezar a jugar',
   },
   onboarding: {

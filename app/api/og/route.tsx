@@ -64,7 +64,7 @@ export async function GET(req: Request) {
   const height = story ? 1920 : 630;
   const pad = story ? 96 : 72;
 
-  let eyebrow = t.landing.eyebrow;
+  let eyebrow = t.landing.facts;
   let big: React.ReactNode;
   let sub = t.share.tagline;
 

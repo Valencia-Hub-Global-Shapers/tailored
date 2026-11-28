@@ -126,14 +126,14 @@ export const en = {
     },
   },
   landing: {
-    eyebrow: 'A free prebunking game',
+    eyebrow: 'An initiative of Global Shapers Valencia',
     title1: 'Fake news is now',
     title2: 'tailored to you.',
     title3: 'Learn to spot the seams.',
     lead: 'AI can write a convincing fake for every age, city and obsession. TAIlored uses that trick in reverse: it mixes real headlines with fakes written for you, then shows you exactly how they were stitched together.',
     ctaDaily: "Play today's edition",
     ctaHow: 'How it works',
-    facts: '5 headlines · 2 minutes · no sign-up',
+    facts: '5 headlines · 1 minute · no sign-up',
     ticker: [
       'Emotional bait', 'Borrowed authority', 'Invented numbers', 'Us versus them',
       'False urgency', 'The twisted fact', 'Hidden plot', 'Shoot the messenger',
@@ -167,7 +167,7 @@ export const en = {
       },
     ],
     howEyebrow: 'How it works',
-    howTitle: 'Three fittings. About two minutes.',
+    howTitle: 'Three fittings. About a minute.',
     steps: [
       {
         title: 'We take your measurements',
@@ -202,7 +202,7 @@ export const en = {
     modeUnits: { daily: 'a day', train: 'per round', streak: 'until you miss' },
     scienceEyebrow: 'The science',
     scienceTitle: 'A vaccine, but for your judgement.',
-    scienceLead: 'Psychological inoculation exposes people to a weakened dose of manipulation, then explains it. Dozens of studies, including field trials with millions of users, show it makes people better at spotting it later. Until now, prebunking has been one-size-fits-all. Disinformation no longer is.',
+    scienceLead: 'Psychological inoculation, or prebunking, exposes people to a weakened dose of manipulation, then explains it. Dozens of studies, including field trials with millions of users, show it makes people better at spotting it later. Until now, prebunking has been one-size-fits-all. Disinformation no longer is.',
     scienceClaim: 'TAIlored is, as far as we know, the first open, multilingual prebunking game that personalises the dose.',
     references: [
       {
@@ -340,7 +340,7 @@ export const en = {
         a: 'Yes. Paste a free Gemini key on the You page and Tailored Training writes fresh fakes just for you, using your full profile. The key stays in your browser and is sent only with your own requests, never stored on our servers.',
       },
     ],
-    finalTitle: 'Two minutes a day. One less lie that fits.',
+    finalTitle: 'One minute a day. One less lie that fits.',
     finalCta: 'Start playing',
   },
   onboarding: {
