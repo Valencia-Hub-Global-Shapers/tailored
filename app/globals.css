@@ -295,8 +295,22 @@ img, svg { display: block; max-width: 100%; }
   transition: color 0.2s;
 }
 .nav a:hover, .nav a[aria-current='page'] { color: var(--ink); }
+.nav a[aria-current='page']:not(.nav-cta) {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+.nav a.nav-cta {
+  order: 1;
+  padding: 8px 16px;
+  border-radius: var(--r);
+  background: var(--accent-solid);
+  color: #fff;
+  font-weight: 600;
+}
+.nav a.nav-cta:hover, .nav a.nav-cta[aria-current='page'] { color: #fff; background: var(--accent-solid-hover); }
 .header-actions { display: flex; align-items: center; gap: 10px; }
-.header-actions .btn { min-height: 38px; padding: 0 14px; font-size: 14px; }
 
 .lang-switch {
   display: inline-flex;
@@ -319,7 +333,7 @@ img, svg { display: block; max-width: 100%; }
   .nav { display: flex; }
 }
 
-/* ---------- Mobile tab bar (app pages) ---------- */
+/* ---------- Mobile tab bar (every page with the site header) ---------- */
 .tabbar {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -347,6 +361,10 @@ img, svg { display: block; max-width: 100%; }
 .tabbar a[aria-current='page'] { color: var(--ink); }
 .tabbar a[aria-current='page'] svg { color: var(--accent); }
 .has-tabbar { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+@media (max-width: 899px) {
+  /* Keep the last lines of public pages clear of the fixed tab bar. */
+  .site-footer { padding-bottom: calc(22px + 64px + env(safe-area-inset-bottom)); }
+}
 @media (min-width: 900px) {
   .tabbar { display: none; }
   .has-tabbar { padding-bottom: 0; }

@@ -27,7 +27,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
 
   return (
     <>
-      <Header landing />
+      <Header />
       <main>
         <section className="hero">
           <div className="wrap hero-grid">

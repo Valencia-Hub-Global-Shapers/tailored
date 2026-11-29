@@ -35,7 +35,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
   const { n } = read(await searchParams);
   return (
     <>
-      <Header landing />
+      <Header />
       <main className="section">
         <div className="wrap" style={{ maxWidth: 640 }}>
           <div className="eyebrow"><span>{t.landing.modes.streak.name}</span></div>

@@ -24,7 +24,7 @@ export default async function GuidePage({ params }: PageProps<'/[locale]/guide'>
 
   return (
     <>
-      <Header landing />
+      <Header />
       <main>
         <section className="guide-intro">
           <div className="wrap">

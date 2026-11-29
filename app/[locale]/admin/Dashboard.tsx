@@ -59,9 +59,9 @@ export function Dashboard() {
     checkSession();
   }
 
-  if (!session) return <><Header /><main className="admin" /></>;
+  if (!session) return <><Header tabs={false} /><main className="admin" /></>;
   if (!session.signedIn) {
-    return <><Header /><main className="admin"><Login enabled={session.enabled} onDone={checkSession} /></main></>;
+    return <><Header tabs={false} /><main className="admin"><Login enabled={session.enabled} onDone={checkSession} /></main></>;
   }
 
   const n = (v: number | null | undefined) => (v === null || v === undefined ? '·' : v.toLocaleString(locale));
@@ -87,7 +87,7 @@ export function Dashboard() {
 
   return (
     <>
-      <Header />
+      <Header tabs={false} />
       <main className="admin">
         <div className="admin-head">
           <div>

@@ -19,7 +19,7 @@ export default async function PrivacyPage({ params }: PageProps<'/[locale]/priva
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <>
-      <Header landing />
+      <Header />
       <main className="section">
         <div className="wrap prose privacy">
           <div className="eyebrow"><span>TAIlored</span></div>

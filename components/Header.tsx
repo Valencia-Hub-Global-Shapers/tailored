@@ -13,70 +13,83 @@ export function swapLocale(pathname: string, locale: string): string {
   return parts.join('/') || `/${locale}`;
 }
 
-export function Header({ landing = false }: { landing?: boolean }) {
+type NavItem = {
+  href: string;
+  label: string;
+  icon: 'play' | 'book' | 'trophy' | 'user';
+  /** Highlight the item for any path under this prefix. */
+  match: string;
+};
+
+/** Single source of truth for navigation: used by the header and the mobile tab bar. */
+function useNavItems(): NavItem[] {
+  const { locale, t } = useI18n();
+  const base = `/${locale}`;
+  return [
+    { href: `${base}/play`, label: t.nav.play, icon: 'play', match: `${base}/play` },
+    { href: `${base}/guide`, label: t.nav.guide, icon: 'book', match: `${base}/guide` },
+    { href: `${base}/standing`, label: t.nav.boards, icon: 'trophy', match: `${base}/standing` },
+    { href: `${base}/me`, label: t.nav.me, icon: 'user', match: `${base}/me` },
+  ];
+}
+
+function isActive(pathname: string, match: string): boolean {
+  return pathname === match || pathname.startsWith(`${match}/`);
+}
+
+/**
+ * Site-wide navigation. The same four destinations are reachable from every
+ * page: as links in the header on desktop and as a bottom tab bar on mobile.
+ * Pass `tabs={false}` for pages that should not show the mobile tab bar.
+ */
+export function Header({ tabs = true }: { tabs?: boolean }) {
   const { locale, t } = useI18n();
   const pathname = usePathname() ?? `/${locale}`;
-  const base = `/${locale}`;
-  const links = landing
-    ? [
-      { href: `${base}#how`, label: t.nav.how },
-      { href: `${base}#science`, label: t.nav.science },
-      { href: `${base}/guide`, label: t.nav.guide },
-      { href: `${base}/standing`, label: t.nav.boards },
-    ]
-    : [
-      { href: `${base}/play`, label: t.nav.play },
-      { href: `${base}/guide`, label: t.nav.guide },
-      { href: `${base}/standing`, label: t.nav.boards },
-      { href: `${base}/me`, label: t.nav.me },
-    ];
+  const items = useNavItems();
   return (
-    <header className="site-header">
-      <div className="wrap">
-        <Wordmark href={base} />
-        <nav className="nav" aria-label="Main">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={pathname === l.href ? 'page' : undefined}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="header-actions">
-          <div className="lang-switch" role="group" aria-label={t.nav.language}>
-            {LOCALES.map((l) => (
-              <a key={l} href={swapLocale(pathname, l)} aria-current={l === locale} hrefLang={l}>
-                {l.toUpperCase()}
-              </a>
+    <>
+      <header className="site-header">
+        <div className="wrap">
+          <Wordmark href={`/${locale}`} />
+          <nav className="nav" aria-label="Main">
+            {items.map((item, i) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={i === 0 ? 'nav-cta' : undefined}
+                aria-current={isActive(pathname, item.match) ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
             ))}
+          </nav>
+          <div className="header-actions">
+            <div className="lang-switch" role="group" aria-label={t.nav.language}>
+              {LOCALES.map((l) => (
+                <a key={l} href={swapLocale(pathname, l)} aria-current={l === locale} hrefLang={l}>
+                  {l.toUpperCase()}
+                </a>
+              ))}
+            </div>
           </div>
-          {landing && (
-            <Link className="btn btn-accent" href={`${base}/play`}>
-              {t.nav.play}
-              <Icon name="arrow" size={16} className="arrow" />
-            </Link>
-          )}
         </div>
-      </div>
-    </header>
+      </header>
+      {tabs && <TabBar items={items} pathname={pathname} />}
+    </>
   );
 }
 
-export function TabBar() {
-  const { locale, t } = useI18n();
-  const pathname = usePathname() ?? '';
-  const base = `/${locale}`;
-  const tabs = [
-    { href: base, label: 'TAIlored', icon: 'eye' as const },
-    { href: `${base}/play`, label: t.nav.play, icon: 'play' as const },
-    { href: `${base}/standing`, label: t.nav.boards, icon: 'trophy' as const },
-    { href: `${base}/me`, label: t.nav.me, icon: 'user' as const },
-  ];
+function TabBar({ items, pathname }: { items: NavItem[]; pathname: string }) {
   return (
     <nav className="tabbar" aria-label="App">
-      {tabs.map((tab) => (
-        <Link key={tab.href} href={tab.href} aria-current={pathname === tab.href ? 'page' : undefined}>
-          <Icon name={tab.icon} size={22} />
-          {tab.label}
+      {items.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={isActive(pathname, item.match) ? 'page' : undefined}
+        >
+          <Icon name={item.icon} size={22} />
+          {item.label}
         </Link>
       ))}
     </nav>

@@ -1,6 +1,6 @@
 type Name =
   | 'arrow' | 'close' | 'check' | 'share' | 'plus' | 'play' | 'trophy' | 'user'
-  | 'flame' | 'shield' | 'eye' | 'lock' | 'link' | 'download' | 'copy' | 'scale';
+  | 'flame' | 'shield' | 'eye' | 'lock' | 'link' | 'download' | 'copy' | 'scale' | 'book';
 
 const PATHS: Record<Name, React.ReactNode> = {
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
@@ -18,6 +18,7 @@ const PATHS: Record<Name, React.ReactNode> = {
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
   download: <><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" /><path d="M5 19h14" /></>,
   copy: <><rect x="8" y="8" width="12" height="12" rx="1.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></>,
+  book: <><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z" /><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" /></>,
   scale: <path d="M12 4v16M5 20h14M6 8h12M6 8l-3 6a3 3 0 0 0 6 0zm12 0-3 6a3 3 0 0 0 6 0z" />,
 };
 
