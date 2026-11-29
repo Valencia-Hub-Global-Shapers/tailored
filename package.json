@@ -19,6 +19,7 @@
     "@fontsource-variable/newsreader": "^5.2.0",
     "@fontsource-variable/work-sans": "^5.2.0",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/analytics": "^2.0.1",
     "fast-xml-parser": "^5.12.1",
     "motion": "^14.14.0",
     "next": "^16.3.5",
