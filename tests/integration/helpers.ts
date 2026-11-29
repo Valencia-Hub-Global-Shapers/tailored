@@ -38,7 +38,7 @@ export function stubServices(opts: {
       log.rss.push(q);
       const items = Array.from({ length: 15 }, () => {
         n += 1;
-        return `<item><title>Real headline number ${n} about current affairs for testing - Outlet</title>
+        return `<item><title>Real headline number ${n}-${randomUUID().slice(0, 8)} about current affairs for testing - Outlet</title>
           <link>https://example.org/${randomUUID()}</link><pubDate>${new Date().toUTCString()}</pubDate>
           <source url="https://example.org">Outlet</source></item>`;
       }).join('');

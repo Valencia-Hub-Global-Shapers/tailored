@@ -361,10 +361,6 @@ img, svg { display: block; max-width: 100%; }
 .tabbar a[aria-current='page'] { color: var(--ink); }
 .tabbar a[aria-current='page'] svg { color: var(--accent); }
 .has-tabbar { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-@media (max-width: 899px) {
-  /* Keep the last lines of public pages clear of the fixed tab bar. */
-  .site-footer { padding-bottom: calc(22px + 64px + env(safe-area-inset-bottom)); }
-}
 @media (min-width: 900px) {
   .tabbar { display: none; }
   .has-tabbar { padding-bottom: 0; }
@@ -397,6 +393,10 @@ img, svg { display: block; max-width: 100%; }
   color: var(--on-blue);
   padding: 36px 0 22px;
   font-size: 14px;
+}
+@media (max-width: 899px) {
+  /* Keep the last lines clear of the fixed tab bar (must follow the base padding). */
+  .site-footer { padding-bottom: calc(22px + 72px + env(safe-area-inset-bottom)); }
 }
 .site-footer .wordmark { color: #fff; font-size: 26px; }
 .site-footer .wordmark .ai { color: var(--gold); }

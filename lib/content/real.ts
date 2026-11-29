@@ -21,7 +21,10 @@ export async function ensureReal(seg: Segment, topic: PoolTopic): Promise<void> 
       await sql(
         `insert into items (id, kind, locale, country, topic, headline, source_name,
           source_url, published_at, model)
-         values ($1, 'real', $2, $3, $4, $5, $6, $7, $8, 'rss')
+         select $1, 'real', $2, $3, $4, $5, $6, $7, $8, 'rss'
+         where not exists (
+           select 1 from items
+           where kind = 'real' and locale = $2 and country = $3 and lower(headline) = lower($5))
          on conflict do nothing`,
         [randomUUID(), seg.locale, seg.country, topic, h.headline, h.sourceName,
           h.sourceUrl, h.publishedAt],

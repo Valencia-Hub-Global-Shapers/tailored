@@ -53,14 +53,30 @@ export async function candidates(opts: {
       : opts.topics;
     where += ` and i.topic = any($${params.push(topics)})`;
   }
-  if (opts.exclude?.length) where += ` and not (i.id = any($${params.push(opts.exclude)}))`;
+  // The same headline can exist as several rows (syndicated, or fetched through
+  // different feeds with different URLs). Once a player has seen the text, or it
+  // is already in the current run, no copy of it is offered again.
+  where += ` and not exists (
+      select 1 from answers a join items j on j.id = a.item_id
+      where a.participant_id = $3 and lower(j.headline) = lower(i.headline))`;
+  if (opts.exclude?.length) {
+    const ex = params.push(opts.exclude);
+    where += ` and not (i.id = any($${ex}))
+      and not exists (
+        select 1 from items j where j.id = any($${ex}) and lower(j.headline) = lower(i.headline))`;
+  }
   params.push(opts.limit);
+  // One row per distinct headline (the newest), newest first.
   return sql<Candidate>(
-    `select i.id, i.kind, i.headline, i.topic, i.age_band, i.published_at,
-       (select avg(case when a.correct then 1.0 else 0.0 end)
-          from answers a where a.item_id = i.id) as accuracy
-     from items i where ${where}
-     order by i.created_at desc
+    `select id, kind, headline, topic, age_band, published_at, accuracy from (
+       select distinct on (lower(i.headline))
+         i.id, i.kind, i.headline, i.topic, i.age_band, i.published_at, i.created_at,
+         (select avg(case when a.correct then 1.0 else 0.0 end)
+            from answers a where a.item_id = i.id) as accuracy
+       from items i where ${where}
+       order by lower(i.headline), i.created_at desc
+     ) d
+     order by created_at desc
      limit $${params.length}`,
     params,
   );
