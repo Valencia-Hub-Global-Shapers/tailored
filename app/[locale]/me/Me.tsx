@@ -35,16 +35,16 @@ function MeInner() {
   const router = useRouter();
   const [profile] = useState<LocalProfile | null>(loadProfile);
   const [data, setData] = useState<MeData | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
     playerApi<MeData>('/api/me').then(setData).catch(() => undefined);
   }, [profile]);
 
-  async function deleteAll() {
+  async function startOver() {
     try {
-      await api('/api/profile', { method: 'DELETE' });
+      await api('/api/profile/reset', { method: 'POST', body: {} });
     } finally {
       clearProfile();
       router.push(`/${locale}`);
@@ -136,13 +136,13 @@ function MeInner() {
       </section>
 
       <section className="panel danger">
-        <h3>{t.me.delete.title}</h3>
-        <p>{t.me.delete.text}</p>
+        <h3>{t.me.reset.title}</h3>
+        <p>{t.me.reset.text}</p>
         <div className="row">
-          {confirmDelete ? (
-            <button className="btn btn-accent" onClick={() => void deleteAll()}>{t.me.delete.confirm}</button>
+          {confirmReset ? (
+            <button className="btn btn-accent" onClick={() => void startOver()}>{t.me.reset.confirm}</button>
           ) : (
-            <button className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>{t.me.delete.title}</button>
+            <button className="btn btn-ghost" onClick={() => setConfirmReset(true)}>{t.me.reset.title}</button>
           )}
         </div>
       </section>

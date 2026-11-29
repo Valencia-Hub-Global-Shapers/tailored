@@ -1,3 +1,4 @@
+import { MIGRATIONS } from '@/lib/db/migrations';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GET } from '@/app/api/health/route';
 
@@ -30,6 +31,6 @@ describe('/api/health', () => {
     expect(text).toContain('"CRON_SECRET":false');
     expect(text).not.toContain('AIza-super-secret-key');
     expect(text).not.toContain('secret-pass');
-    expect(text).toContain('"migrations":4');
+    expect(text).toContain(`"migrations":${MIGRATIONS.length}`);
   });
 });

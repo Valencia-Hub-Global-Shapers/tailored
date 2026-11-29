@@ -304,7 +304,7 @@ export const es: Dict = {
       },
       {
         title: 'Anónimo por diseño',
-        text: 'Sin cuenta, sin nombre, sin email. Tu perfil es una franja de edad, una región y unos intereses, y puedes borrarlo cuando quieras.',
+        text: 'Sin cuenta, sin nombre, sin email. Tu perfil es una franja de edad, una región y unos intereses, y puedes desvincularlo de ti cuando quieras empezando de cero.',
       },
       {
         title: 'Lo real es real',
@@ -333,7 +333,7 @@ export const es: Dict = {
       },
       {
         q: '¿Qué guardáis?',
-        a: 'Un identificador anónimo en tu dispositivo, tu franja de edad, país, región, intereses y respuestas. Los usamos para mostrarte tu posición y para publicar investigación agregada sobre quién cae en qué. Puedes borrarlo todo desde la página Tú.',
+        a: 'Un identificador anónimo en tu dispositivo, tu franja de edad, país, región, intereses y respuestas. Los usamos para mostrarte tu posición y para publicar investigación agregada sobre quién cae en qué. Desde la página Tú puedes empezar de cero: tus respuestas anteriores quedan de forma anónima, sin ningún vínculo contigo.',
       },
       {
         q: '¿Es político?',
@@ -483,11 +483,10 @@ export const es: Dict = {
     byTechniqueHelp: 'Cuántos bulos cazaste de cada técnica. Las de arriba son las que más te la cuelan.',
     weakSpot: 'Tu punto débil',
     profile: 'Tus medidas',
-    delete: {
-      title: 'Empezar de cero y borrar mis datos',
-      text: 'Elimina tus respuestas y tu perfil de nuestros servidores y limpia este navegador.',
-      confirm: 'Sí, borrarlo todo',
-      done: 'Tus datos se han borrado.',
+    reset: {
+      title: 'Empezar de cero',
+      text: 'Desvincula tus respuestas anteriores de ti y te deja empezar de cero con un identificador anónimo nuevo. Esas respuestas se quedan en nuestras estadísticas sin ningún camino de vuelta hacia ti: nadie, tú incluido, puede volver a enlazarlas. Tu racha vuelve a empezar.',
+      confirm: 'Sí, empezar de cero',
     },
     noProfile: 'Todavía no has jugado.',
   },
@@ -505,7 +504,7 @@ export const es: Dict = {
   privacy: {
     title: 'Privacidad',
     updated: 'Última actualización: noviembre de 2026',
-    intro: 'TAIlored no tiene cuentas y no pide nombre ni email. Esta página explica qué poco tratamos, para qué y cómo borrarlo.',
+    intro: 'TAIlored no tiene cuentas y no pide nombre ni email. Esta página explica qué poco tratamos, para qué y cómo desvincularlo de ti.',
     sections: [
       {
         h: 'Quién es el responsable',
@@ -528,7 +527,7 @@ export const es: Dict = {
       },
       {
         h: 'Base legal',
-        p: ['Tu consentimiento al decidir jugar, que puedes retirar cuando quieras borrando tus datos, y nuestro interés legítimo en proteger el servicio frente a abusos.'],
+        p: ['Tu consentimiento al decidir jugar, que puedes retirar cuando quieras empezando de cero, y nuestro interés legítimo en proteger el servicio frente a abusos.'],
       },
       {
         h: 'Edad mínima',
@@ -542,7 +541,7 @@ export const es: Dict = {
       },
       {
         h: 'Cuánto tiempo los guardamos',
-        p: ['Tus respuestas se conservan hasta que las borres. Las cifras que publicamos son agregadas y no permiten identificarte.'],
+        p: ['Tus respuestas se conservan para la investigación. Mientras están ligadas a tu navegador son seudónimas. Cuando empiezas de cero, ese vínculo se destruye para siempre y pasan a ser anónimas: nadie, nosotros incluidos, puede volver a conectarlas contigo. Las cifras que publicamos son agregadas y no permiten identificarte.'],
       },
       {
         h: 'Qué se guarda en tu dispositivo',
@@ -551,7 +550,7 @@ export const es: Dict = {
       {
         h: 'Tus derechos',
         p: [
-          'Puedes ver tu historial y editar tu perfil en la página Tú, y borrarlo todo con un botón desde ahí. Para cualquier otra petición, contáctanos. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD).',
+          'Puedes ver tu historial y editar tu perfil en la página Tú, y empezar de cero con un botón desde ahí, lo que desvincula para siempre tus respuestas anteriores de ti. Para cualquier otra petición, contáctanos. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD).',
         ],
       },
     ],

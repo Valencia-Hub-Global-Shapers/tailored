@@ -302,7 +302,7 @@ export const en = {
       },
       {
         title: 'Anonymous by design',
-        text: 'No account, no name, no email. Your profile is an age group, a region and a few interests, and you can delete it anytime.',
+        text: 'No account, no name, no email. Your profile is an age group, a region and a few interests, and you can disconnect it from you anytime by starting over.',
       },
       {
         title: 'Real means real',
@@ -331,7 +331,7 @@ export const en = {
       },
       {
         q: 'What do you store?',
-        a: 'An anonymous ID on your device, your age group, country, region, interests and answers. We use them to show where you stand and to publish aggregate research on who falls for what. Delete everything from the You page.',
+        a: 'An anonymous ID on your device, your age group, country, region, interests and answers. We use them to show where you stand and to publish aggregate research on who falls for what. From the You page you can start over: your past answers stay anonymous, with no link back to you.',
       },
       {
         q: 'Is it political?',
@@ -481,11 +481,10 @@ export const en = {
     byTechniqueHelp: 'How many fakes you caught with each technique. The ones at the top are the ones that get you.',
     weakSpot: 'Your weak spot',
     profile: 'Your measurements',
-    delete: {
-      title: 'Start over and delete my data',
-      text: 'Removes your answers and profile from our servers and clears this browser.',
-      confirm: 'Yes, delete everything',
-      done: 'Your data has been deleted.',
+    reset: {
+      title: 'Start over',
+      text: 'Disconnects your past answers from you and starts you from scratch with a new anonymous ID. Those answers stay in our statistics with no way back to you: nobody, including you, can link them again. Your streak restarts.',
+      confirm: 'Yes, start over',
     },
     noProfile: 'You have not played yet.',
   },
@@ -503,7 +502,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     updated: 'Last updated: November 2026',
-    intro: 'TAIlored has no accounts and asks for no name or email. This page explains what little we process, why, and how to delete it.',
+    intro: 'TAIlored has no accounts and asks for no name or email. This page explains what little we process, why, and how to disconnect it from you.',
     sections: [
       {
         h: 'Who is responsible',
@@ -526,7 +525,7 @@ export const en = {
       },
       {
         h: 'Legal basis',
-        p: ['Your consent when you choose to play, which you can withdraw at any time by deleting your data, and our legitimate interest in protecting the service against abuse.'],
+        p: ['Your consent when you choose to play, which you can withdraw at any time by starting over, and our legitimate interest in protecting the service against abuse.'],
       },
       {
         h: 'Minimum age',
@@ -540,7 +539,7 @@ export const en = {
       },
       {
         h: 'How long we keep it',
-        p: ['Your answers are kept until you delete them. Figures we publish are aggregated and cannot identify you.'],
+        p: ['Your answers are kept for the research. While they are tied to your browser they are pseudonymous. When you start over, that link is destroyed for good and they become anonymous: nobody, including us, can connect them to you again. Figures we publish are aggregated and cannot identify you.'],
       },
       {
         h: 'What is stored on your device',
@@ -549,7 +548,7 @@ export const en = {
       {
         h: 'Your rights',
         p: [
-          'You can see your record and edit your profile on the You page, and delete everything with one button there. For any other request, contact us. You can also complain to your data protection authority (in Spain, the AEPD).',
+          'You can see your record and edit your profile on the You page, and start over with one button there, which permanently disconnects your past answers from you. For any other request, contact us. You can also complain to your data protection authority (in Spain, the AEPD).',
         ],
       },
     ],

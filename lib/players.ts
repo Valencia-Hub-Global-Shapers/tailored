@@ -79,7 +79,12 @@ export async function getParticipant(id: string): Promise<Participant | null> {
   };
 }
 
-export async function deleteParticipant(id: string): Promise<void> {
+// "Start over". The participant's identifier is replaced by a fresh random one
+// that is never given to anybody. Their rounds and answers follow it (the
+// foreign keys cascade on update), so the statistics do not change, but the
+// identifier the browser held now matches nothing: from this moment nobody,
+// including us, can link those past answers to the person again.
+export async function resetParticipant(id: string): Promise<void> {
   await sql(`delete from rate_limits where key like $1`, [`%:p:${id}`]);
-  await sql(`delete from participants where id = $1`, [id]);
+  await sql(`update participants set id = gen_random_uuid(), updated_at = now() where id = $1`, [id]);
 }

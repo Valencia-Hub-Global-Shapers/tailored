@@ -146,4 +146,16 @@ update participants set age_band = '14-17' where age_band = 'u18';
 update items set age_band = '14-17' where age_band = 'u18';
 `,
   },
+  {
+    version: 5,
+    name: 'let a participant identifier change (start over without losing statistics)',
+    sql: `
+alter table runs drop constraint runs_participant_id_fkey,
+  add constraint runs_participant_id_fkey
+    foreign key (participant_id) references participants (id) on delete cascade on update cascade;
+alter table answers drop constraint answers_participant_id_fkey,
+  add constraint answers_participant_id_fkey
+    foreign key (participant_id) references participants (id) on delete cascade on update cascade;
+`,
+  },
 ];

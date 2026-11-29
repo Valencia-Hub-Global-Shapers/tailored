@@ -44,7 +44,9 @@ imágenes generadas por IA a resistir la desinformación personalizada.
 No hay registro. El navegador genera un identificador aleatorio y lo guarda
 en `localStorage` junto con las respuestas del onboarding. Ese identificador
 viaja en una cabecera (`x-player-id`), nunca en la URL. Desde la página *Tú*
-se puede borrar todo (servidor y navegador).
+se puede "empezar de cero": el identificador se sustituye por uno nuevo que nadie
+recibe, de modo que las respuestas anteriores se quedan en las estadísticas pero
+ya nadie puede enlazarlas con la persona.
 
 ## Arquitectura
 
