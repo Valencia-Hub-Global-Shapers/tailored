@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
+import { Analytics } from '@vercel/analytics/next';
 import { LOCALES, isLocale } from '@/lib/domain';
 import { getDict } from '@/lib/i18n';
 import { I18nProvider } from '@/lib/client/I18n';
@@ -79,6 +80,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <I18nProvider locale={locale} dict={getDict(locale)}>
           {children}
         </I18nProvider>
+        <Analytics />
       </body>
     </html>
   );
