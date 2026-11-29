@@ -36,7 +36,7 @@ function run(args, { input, inherit = false } = {}) {
     encoding: 'utf8',
     stdio: inherit ? 'inherit' : ['pipe', 'pipe', 'pipe'],
   });
-  return { code: res.status ?? 1, out: `${res.stdout ?? ''}${res.stderr ?? ''}` };
+  return { code: res.status ?? 1, out: `${res.stdout ?? ''}${res.stderr ?? ''}`, stdout: res.stdout ?? '' };
 }
 
 function ask(question, { hidden = false } = {}) {
@@ -65,16 +65,21 @@ if (who.code !== 0) {
   who = run('whoami');
   if (who.code !== 0) { console.error('  Login failed.'); process.exit(1); }
 }
-ok(`logged in as ${who.out.trim().split('\n').pop()}`);
+// The CLI prints its version banner on stderr; the username is on stdout.
+ok(`logged in as ${who.stdout.trim().split('\n').pop() || 'your Vercel account'}`);
 
 say('2/5  Project');
-if (!existsSync(path.join(root, '.vercel', 'project.json'))) {
+// "vercel link" writes project.json, or repo.json when it links by Git.
+const linkFile = ['project.json', 'repo.json'].map((f) => path.join(root, '.vercel', f)).find(existsSync);
+if (!linkFile) {
   console.log("  Linking this folder to your Vercel project (choose the existing 'tailored' project)...");
   run('link', { inherit: true });
 }
-if (existsSync(path.join(root, '.vercel', 'project.json'))) {
-  const link = JSON.parse(readFileSync(path.join(root, '.vercel', 'project.json'), 'utf8'));
-  ok(`linked to project ${link.projectName ?? link.projectId}`);
+const linked = ['project.json', 'repo.json'].map((f) => path.join(root, '.vercel', f)).find(existsSync);
+if (linked) {
+  const link = JSON.parse(readFileSync(linked, 'utf8'));
+  const name = link.projectName ?? link.projects?.[0]?.name ?? link.projectId;
+  ok(`linked to Vercel project${name ? ` ${name}` : ''}`);
 } else {
   warn('could not confirm the link; continuing with the default project');
 }
