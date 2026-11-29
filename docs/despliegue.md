@@ -176,7 +176,8 @@ Notas:
 
 Todo lo de los apartados 4 a 6 se puede hacer sin entrar al panel de Vercel.
 Necesitas Node.js y haber clonado el repositorio. El CLI de Vercel se ejecuta
-con `npx`, no hay que instalar nada.
+con `npx`, no hay que instalar nada. Funciona igual en **Windows (PowerShell)**,
+Mac y Linux: no necesita Bash ni WSL.
 
 ```bash
 npm install
@@ -209,8 +210,17 @@ contraseña del panel, te dice **qué variables faltan** (solo si están o no
 puestas, nunca su valor), qué variable usa para la base de datos, cuántas
 migraciones hay aplicadas y cuántas peticiones a Gemini llevas hoy:
 
+En Mac o Linux:
+
 ```bash
 ADMIN_PASSWORD='la-contraseña' npm run check:deploy -- https://TU-URL
+```
+
+En Windows (PowerShell):
+
+```powershell
+$env:ADMIN_PASSWORD = 'la-contraseña'
+npm run check:deploy -- https://TU-URL
 ```
 
 Termina con código de error si algo falla, así que también sirve para
