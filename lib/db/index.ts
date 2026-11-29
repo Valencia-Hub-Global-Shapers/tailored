@@ -46,13 +46,26 @@ export async function migrate(session: Session): Promise<number[]> {
   }
 }
 
+// Connection string for Postgres. The Vercel and Neon integration may add a
+// custom prefix to the variable names (for example STORAGE_URL), so besides
+// DATABASE_URL we accept any variable that holds a Postgres URL, preferring
+// the pooled one over the direct ("unpooled") connection.
+export function databaseUrl(env: Record<string, string | undefined> = process.env): string | null {
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  const urls = Object.entries(env).filter(
+    ([, v]) => typeof v === 'string' && /^postgres(ql)?:\/\//.test(v),
+  ) as [string, string][];
+  const pooled = urls.find(([k]) => !/UNPOOLED|NON_POOLING/i.test(k));
+  return (pooled ?? urls[0])?.[1] ?? null;
+}
+
 function pgliteDir(): string {
   if (process.env.PGLITE_DIR) return process.env.PGLITE_DIR;
   return process.env.VERCEL ? 'memory://' : path.join(process.cwd(), '.data');
 }
 
 async function createDriver(): Promise<Driver> {
-  const url = process.env.DATABASE_URL;
+  const url = databaseUrl();
   if (url) {
     const { Pool } = await import('@neondatabase/serverless');
     const pool = new Pool({ connectionString: url });

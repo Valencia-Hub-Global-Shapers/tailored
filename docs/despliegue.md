@@ -115,10 +115,16 @@ La forma más sencilla es crear Neon desde el propio Vercel: así la variable
    - Coincide con la región de los servidores de Vercel (`fra1`, ya fijada
      en `vercel.json`), así que las consultas son más rápidas.
 5. Ponle un nombre (por ejemplo `tailored`) y confirma.
-6. Cuando te pregunte a qué entornos conectarla, marca **Production**. Mira
-   el apartado 7 sobre Preview y Development.
-7. Comprueba en **Settings → Environment Variables** que han aparecido
-   `DATABASE_URL` y otras variables de Neon.
+6. En la pantalla de instalación:
+   - **Environments:** marca solo **Production** y desmarca **Preview**.
+     Deja desactivada la opción de crear una rama de base de datos por
+     despliegue (ver el apartado 7).
+   - **Custom Prefix:** déjalo vacío si te lo permite. Si no, no pasa nada:
+     la web reconoce la cadena de conexión aunque lleve otro nombre (por
+     ejemplo `STORAGE_URL`).
+   - **Auth** y **Realtime:** déjalos desactivados, no se usan.
+7. Comprueba en **Settings → Environment Variables** que han aparecido las
+   variables de Neon, con o sin prefijo.
 
 **No tienes que crear tablas a mano.** La primera vez que la web se conecte,
 aplicará sola las migraciones de `lib/db/migrations.ts` y las anotará en la
@@ -141,7 +147,7 @@ para el entorno **Production**:
 
 | Variable | Valor | Obligatoria |
 |---|---|---|
-| `DATABASE_URL` | La pone la integración de Neon | Sí |
+| `DATABASE_URL` | La pone la integración de Neon (puede llevar un prefijo, como `STORAGE_URL`; la web lo detecta) | Sí |
 | `GEMINI_API_KEY` | La clave `AIza…` del paso 1 | Sí |
 | `ADMIN_PASSWORD` | El secreto que generaste | Sí, para el panel |
 | `RATE_LIMIT_SALT` | El secreto que generaste | Sí |
