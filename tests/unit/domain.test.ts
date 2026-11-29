@@ -19,8 +19,8 @@ describe('scoreAnswer', () => {
 
 describe('issueNumber', () => {
   it('counts days from the first edition', () => {
-    expect(issueNumber('2026-11-01')).toBe(1);
-    expect(issueNumber('2026-11-28')).toBe(28);
+    expect(issueNumber('2026-11-29')).toBe(1);
+    expect(issueNumber('2026-12-02')).toBe(4);
   });
 
   it('never goes below one', () => {

@@ -66,7 +66,7 @@ export function isConfidence(value: unknown): value is Confidence {
 }
 
 // Puzzle numbering for the daily challenge, like a newspaper issue number.
-const EPOCH = Date.UTC(2026, 10, 1);
+const EPOCH = Date.UTC(2026, 10, 29);
 
 export function todayUtc(now = new Date()): string {
   return now.toISOString().slice(0, 10);
