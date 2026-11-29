@@ -119,44 +119,19 @@ async function callModel(
   });
 }
 
-// One request produces fakes for every topic in the batch.
-export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'): Promise<FakeDraft[]> {
-  const apiKey = serverKey();
-  if (!apiKey) throw new AiUnavailableError('no key');
-  if (!(await reserveCall())) throw new AiUnavailableError('daily budget spent');
-
-  const prompt = buildPrompt(req);
-  const keys = req.topics.map((t) => t.key);
-  let res: Response | null = null;
-  let used = '';
-  let lastError = 'all models are over quota';
-  for (const model of models(purpose)) {
-    if (await modelBlocked(model)) continue;
-    res = await callModel(model, apiKey, prompt, responseSchema(keys), true);
-    if (res.status === 400) {
-      // Some models do not accept a zero thinking budget; retry as-is.
-      res = await callModel(model, apiKey, prompt, responseSchema(keys), false);
-    }
-    used = model;
-    if (res.ok) break;
-    const detail = await res.text().catch(() => '');
-    lastError = `gemini ${model} ${res.status}: ${detail.slice(0, 300)}`;
-    if (res.status === 429) await blockModel(model, detail);
-    else if (res.status !== 503 && res.status !== 404) break;
-    res = null;
-  }
-  if (!res || !res.ok) throw new AiUnavailableError(lastError);
-
-  const data = await res.json();
-  const text: string = data?.candidates?.[0]?.content?.parts
-    ?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
+// Turns a model's reply into validated fakes. Returns null if the reply is
+// not usable JSON, and [] if it parses but nothing survives the filters.
+function parseFakes(
+  data: unknown, req: BatchRequest, keys: string[], model: string,
+): FakeDraft[] | null {
+  const text: string = (data as { candidates?: { content?: { parts?: { text?: string }[] } }[] })
+    ?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
   let parsed: { fakes?: unknown[] };
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new AiUnavailableError('gemini returned invalid JSON');
+    return null;
   }
-
   const examples = new Set(req.topics.flatMap((t) => t.examples).map((e) => e.toLowerCase()));
   const out: FakeDraft[] = [];
   for (const raw of parsed.fakes ?? []) {
@@ -174,8 +149,57 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
       explanation: String(f.explanation ?? '').trim(),
       appeal: String(f.appeal ?? '').trim(),
       tells: Array.isArray(f.tells) ? f.tells.map(String).slice(0, 3) : [],
-      model: used,
+      model,
     });
   }
   return out;
+}
+
+// One request produces fakes for every topic in the batch. Each model is
+// tried in turn: any failure (quota, permission, server error, an unusable
+// or empty reply) moves on to the next one, and every real attempt counts
+// against the daily budget.
+export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'): Promise<FakeDraft[]> {
+  const apiKey = serverKey();
+  if (!apiKey) throw new AiUnavailableError('no key');
+
+  const prompt = buildPrompt(req);
+  const keys = req.topics.map((t) => t.key);
+  const problems: string[] = [];
+  for (const model of models(purpose)) {
+    if (await modelBlocked(model)) {
+      problems.push(`${model} skipped: over its quota until reset`);
+      continue;
+    }
+    if (!(await reserveCall())) throw new AiUnavailableError('daily budget spent');
+
+    let res: Response;
+    try {
+      res = await callModel(model, apiKey, prompt, responseSchema(keys), true);
+      if (res.status === 400) {
+        // Some models do not accept a zero thinking budget; retry as-is.
+        res = await callModel(model, apiKey, prompt, responseSchema(keys), false);
+      }
+    } catch (error) {
+      problems.push(`${model} request failed: ${error instanceof Error ? error.message : error}`);
+      continue;
+    }
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      problems.push(`${model} ${res.status}: ${detail.slice(0, 300)}`);
+      if (res.status === 429) await blockModel(model, detail);
+      continue;
+    }
+    const drafts = parseFakes(await res.json().catch(() => null), req, keys, model);
+    if (drafts === null) {
+      problems.push(`${model} returned invalid or empty JSON`);
+      continue;
+    }
+    if (drafts.length === 0) {
+      problems.push(`${model} returned no usable fakes`);
+      continue;
+    }
+    return drafts;
+  }
+  throw new AiUnavailableError(problems.join(' | ') || 'no model available');
 }

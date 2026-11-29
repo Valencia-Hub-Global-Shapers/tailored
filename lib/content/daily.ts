@@ -41,6 +41,14 @@ export async function dailySet(seg: Segment, day: string): Promise<string[]> {
     ...shuffle(reals, rand).slice(0, 5 - Math.min(fakeCount, fakes.length)),
   ], rand).map((c) => c.id);
   if (picked.length < 5) return picked;
+  // A set with too few fakes (the AI failed) is served but not saved, so the
+  // next player tries again instead of everyone getting a degraded edition
+  // until midnight.
+  const fakesIn = picked.filter((id) => fakes.some((c) => c.id === id)).length;
+  if (!isDemo() && fakesIn < Math.min(2, fakeCount)) {
+    console.error('[content] daily edition has too few fakes, not saved', seg, `fakes=${fakesIn}`);
+    return picked;
+  }
   await sql(
     `insert into daily_sets (day, locale, country, item_ids) values ($1, $2, $3, $4)
      on conflict do nothing`,

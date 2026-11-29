@@ -63,3 +63,48 @@ describe('budgeted generation', () => {
     expect(log.gemini).toHaveLength(1);
   });
 });
+
+describe('a failing daily model', () => {
+  const dailyBuckets = async () => sql<{ n: number }>(
+    `select count(*)::int as n from daily_sets`,
+  );
+
+  // One country per case: a saved daily edition is reused for the whole day.
+  const cases = [['forbidden', 'PE'], ['invalid_json', 'CL'], ['empty', 'EC']] as const;
+  for (const [kind, country] of cases) {
+    it(`falls back to Flash-Lite when Flash answers with: ${kind}`, async () => {
+      const log = stubServices({ badModel: { model: 'gemini-flash-latest', kind } });
+      const run = await startRun(await player({ country }), 'daily');
+      const kinds = await sql<{ kind: string }>(
+        `select kind from items where id = any($1)`, [run.items.map((i) => i.id)],
+      );
+      expect(kinds.filter((k) => k.kind === 'fake').length).toBeGreaterThanOrEqual(2);
+      expect(log.gemini.some((g) => g.model === 'gemini-flash-lite-latest')).toBe(true);
+    });
+  }
+
+  it('does not save a daily edition that has no fakes, so the next player retries', async () => {
+    // Both models unusable: the round is still playable (real headlines)...
+    stubServices({ failModel: 'gemini-flash-latest' });
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/rss')) {
+        const items = Array.from({ length: 10 }, (_, i) =>
+          `<item><title>Real headline ${i} about current affairs - Outlet</title><link>https://example.org/${crypto.randomUUID()}</link>
+           <pubDate>${new Date().toUTCString()}</pubDate><source url="https://example.org">Outlet</source></item>`).join('');
+        return new Response(`<rss><channel>${items}</channel></rss>`, { status: 200 });
+      }
+      return new Response(JSON.stringify({ error: { code: 500, message: 'boom' } }), { status: 500 });
+    }));
+    const before = (await dailyBuckets())[0].n;
+    const run = await startRun(await player({ country: 'UY' }), 'daily');
+    expect(run.items).toHaveLength(5);
+    // ...but the set was not saved for the day.
+    expect((await dailyBuckets())[0].n).toBe(before);
+    // Once the AI works again, the next player gets a proper edition.
+    stubServices();
+    const next = await startRun(await player({ country: 'UY' }), 'daily');
+    const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [next.items.map((i) => i.id)]);
+    expect(kinds.filter((k) => k.kind === 'fake').length).toBeGreaterThanOrEqual(2);
+  });
+});

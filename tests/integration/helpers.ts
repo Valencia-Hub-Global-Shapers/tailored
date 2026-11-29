@@ -24,7 +24,11 @@ export interface ServiceLog {
 
 // Stubs Google News and Gemini. Fake headlines start with "FAKE" so tests
 // can answer correctly. `failModel` makes one model return a daily-quota error.
-export function stubServices(opts: { failModel?: string } = {}): ServiceLog {
+export function stubServices(opts: {
+  failModel?: string;
+  // Make one model fail in a different way than a quota error.
+  badModel?: { model: string; kind: 'forbidden' | 'invalid_json' | 'empty' };
+} = {}): ServiceLog {
   const log: ServiceLog = { rss: [], gemini: [] };
   let n = 0;
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -47,6 +51,14 @@ export function stubServices(opts: { failModel?: string } = {}): ServiceLog {
         return new Response(JSON.stringify({
           error: { code: 429, message: 'Quota exceeded, quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier' },
         }), { status: 429 });
+      }
+      if (opts.badModel?.model === model) {
+        log.gemini.push({ model: `${model}:${opts.badModel.kind}`, topics: [] });
+        if (opts.badModel.kind === 'forbidden') {
+          return new Response(JSON.stringify({ error: { code: 403, message: 'permission denied' } }), { status: 403 });
+        }
+        const text = opts.badModel.kind === 'invalid_json' ? '{"fakes": [{"headline": "cut off' : '{"fakes": []}';
+        return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
       }
       const body = JSON.parse(String(init?.body));
       const prompt: string = body.contents[0].parts[0].text;
