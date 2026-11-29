@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { one, sql } from '@/lib/db';
 import { dailyBudget } from '@/lib/ai/gemini';
+import { NO_PROFILE_VALUE } from '@/lib/domain';
 
 /* ---------- Access ---------- */
 
@@ -52,6 +53,27 @@ function where(f: Filters, params: unknown[], time = 'a.created_at'): string {
   if (f.days) parts.push(`${time} > now() - make_interval(days => $${params.push(f.days)})`);
   if (f.country) parts.push(`p.country = $${params.push(f.country)}`);
   return parts.length ? ` and ${parts.join(' and ')}` : '';
+}
+
+// One row per value of a profile list column (sources or interests). A player
+// who picked several counts in each row; one who picked none counts as '(none)'.
+async function byProfileList(f: Filters, column: 'sources' | 'interests') {
+  const params: unknown[] = [];
+  const w = where(f, params);
+  return sql<{ value: string; players: number; answers: number; accuracy: number; fooled: number }>(
+    `select v.value, count(distinct a.participant_id)::int as players, count(*)::int as answers,
+       avg(case when a.correct then 100.0 else 0 end) as accuracy,
+       avg(case when i.kind = 'fake' then (case when a.correct then 0 else 100.0 end) end) as fooled
+     from answers a
+       join participants p on p.id = a.participant_id
+       join items i on i.id = a.item_id
+       cross join lateral unnest(
+         case when cardinality(p.${column}) = 0 then array['${NO_PROFILE_VALUE}'] else p.${column} end
+       ) as v(value)
+     where true${w}
+     group by v.value order by players desc, answers desc`,
+    params,
+  );
 }
 
 const pct = (v: unknown) => (v === null || v === undefined ? null : Math.round(Number(v) * 10) / 10);
@@ -168,6 +190,10 @@ export async function metrics(f: Filters) {
     p7,
   );
 
+  const [sources, interests] = await Promise.all([
+    byProfileList(f, 'sources'), byProfileList(f, 'interests'),
+  ]);
+
   const p8: unknown[] = [];
   const w8 = where(f, p8, 'r.started_at');
   const modes = await sql<{ mode: string; rounds: number; players: number; avg_correct: number }>(
@@ -236,6 +262,8 @@ export async function metrics(f: Filters) {
     techniques: techniques.map((r) => ({ ...r, fooled: pct(r.fooled) })),
     countries: countries.map((r) => ({ ...r, accuracy: pct(r.accuracy), fooled: pct(r.fooled) })),
     ages: ages.map((r) => ({ ...r, accuracy: pct(r.accuracy), overconfident: pct(r.overconfident) })),
+    sources: sources.map((r) => ({ ...r, accuracy: pct(r.accuracy), fooled: pct(r.fooled) })),
+    interests: interests.map((r) => ({ ...r, accuracy: pct(r.accuracy), fooled: pct(r.fooled) })),
     modes: modes.map((r) => ({ ...r, avg_correct: pct(r.avg_correct) })),
     content,
     ai: { budget: dailyBudget(), usage },
@@ -292,5 +320,20 @@ export async function exportSummary(f: Filters): Promise<string> {
      group by p.country, p.age_band order by p.country, p.age_band`,
     params,
   );
+  return csv(rows);
+}
+
+// Long format: one row per channel or interest, with the same measures as the panel.
+export async function exportProfiles(f: Filters): Promise<string> {
+  const [sources, interests] = await Promise.all([
+    byProfileList(f, 'sources'), byProfileList(f, 'interests'),
+  ]);
+  const rows = [
+    ...sources.map((r) => ({ dimension: 'source', ...r })),
+    ...interests.map((r) => ({ dimension: 'interest', ...r })),
+  ].map((r) => ({
+    dimension: r.dimension, value: r.value, players: r.players, answers: r.answers,
+    accuracy_pct: pct(r.accuracy), fooled_by_fakes_pct: pct(r.fooled),
+  }));
   return csv(rows);
 }

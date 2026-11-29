@@ -26,6 +26,9 @@ export const NEWS_SOURCES = [
 ] as const;
 export type NewsSource = (typeof NEWS_SOURCES)[number];
 
+// Placeholder row in admin breakdowns for players who left a profile list empty.
+export const NO_PROFILE_VALUE = '(none)';
+
 // Manipulation techniques, adapted from the DEPICT taxonomy used in
 // inoculation research (Roozenbeek & van der Linden) plus the patterns
 // generative AI makes cheap: precise fake data and plausible twists.

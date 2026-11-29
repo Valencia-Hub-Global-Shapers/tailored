@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { ColumnChart, DataTable, Heatmap, LineChart, type Point } from '@/components/admin/Charts';
 import { ChartCard, Kpi, Login } from '@/components/admin/Panel';
 import { format, useI18n } from '@/lib/client/I18n';
-import { AGE_BANDS, TECHNIQUES, type AgeBand, type Mode, type Technique } from '@/lib/domain';
+import { AGE_BANDS, NO_PROFILE_VALUE, TECHNIQUES, type AgeBand, type Mode, type Technique } from '@/lib/domain';
 import { countryName, flag } from '@/lib/geo';
 import type { Metrics } from '@/lib/admin';
 
@@ -254,6 +254,43 @@ export function Dashboard() {
             </section>
 
             <section className="admin-section">
+              <h2>{A.sections.profile}</h2>
+              <p className="block-help">{A.sections.profileLead}</p>
+              <div className="chart-grid two">
+                <div>
+                  <h3>{A.sections.sources}</h3>
+                  <DataTable
+                    columns={[
+                      { key: 'v', label: A.table.source },
+                      { key: 'p', label: A.table.players, align: 'right' },
+                      { key: 'a', label: A.table.accuracy, align: 'right' },
+                      { key: 'f', label: A.table.fooled, align: 'right' },
+                    ]}
+                    rows={data.sources.map((r) => ({
+                      v: r.value === NO_PROFILE_VALUE ? A.table.none : t.sources[r.value as keyof typeof t.sources] ?? r.value,
+                      p: n(r.players), a: p(r.accuracy), f: p(r.fooled),
+                    }))}
+                  />
+                </div>
+                <div>
+                  <h3>{A.sections.interests}</h3>
+                  <DataTable
+                    columns={[
+                      { key: 'v', label: A.table.topic },
+                      { key: 'p', label: A.table.players, align: 'right' },
+                      { key: 'a', label: A.table.accuracy, align: 'right' },
+                      { key: 'f', label: A.table.fooled, align: 'right' },
+                    ]}
+                    rows={data.interests.map((r) => ({
+                      v: r.value === NO_PROFILE_VALUE ? A.table.none : t.topics[r.value as keyof typeof t.topics] ?? r.value,
+                      p: n(r.players), a: p(r.accuracy), f: p(r.fooled),
+                    }))}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section className="admin-section">
               <h2>{A.sections.content}</h2>
               <p className="block-help">{A.sections.contentLead}</p>
               <div className="chart-grid two">
@@ -280,6 +317,9 @@ export function Dashboard() {
           <div className="export-row">
             <a className="btn" href={`/api/admin/export?type=summary&${query}`}>
               <Icon name="download" size={16} />{A.export.summary}
+            </a>
+            <a className="btn" href={`/api/admin/export?type=profiles&${query}`}>
+              <Icon name="download" size={16} />{A.export.profiles}
             </a>
             <a className="btn btn-ghost" href={`/api/admin/export?type=answers&${query}`}>
               <Icon name="download" size={16} />{A.export.answers}
