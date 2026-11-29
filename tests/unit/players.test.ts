@@ -22,7 +22,7 @@ describe('parseProfile', () => {
   it('rejects bad ids, countries, locales and age groups', () => {
     expect(parseProfile({ ...base, id: 'not-a-uuid' })).toBeNull();
     expect(parseProfile({ ...base, country: 'XX' })).toBeNull();
-    expect(parseProfile({ ...base, locale: 'fr' })).toBeNull();
+    expect(parseProfile({ ...base, locale: 'xx' })).toBeNull();
     expect(parseProfile({ ...base, ageBand: 'u18' })).toBeNull();
     expect(parseProfile(null)).toBeNull();
   });

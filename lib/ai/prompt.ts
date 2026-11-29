@@ -1,4 +1,5 @@
 import type { AgeBand, Locale, Technique } from '@/lib/domain';
+import { languageVariety } from '@/lib/locales';
 import { AGE_BANDS, TECHNIQUES } from '@/lib/domain';
 
 const TECHNIQUE_GUIDE: Record<Technique, string> = {
@@ -34,16 +35,6 @@ export interface BatchRequest {
   // target it; the rest spread over other groups so the batch serves the
   // whole country for the day.
   focusAge?: AgeBand | null;
-}
-
-function languageVariety(locale: Locale, country: string, countryName: string): string {
-  if (locale === 'es') {
-    return country === 'ES' ? 'Spanish as written by newspapers in Spain'
-      : `Spanish as written by newspapers in ${countryName}`;
-  }
-  if (country === 'US') return 'American English as written by US newspapers';
-  if (country === 'GB') return 'British English as written by UK newspapers';
-  return `English as written by English-language newspapers covering ${countryName}`;
 }
 
 export function buildPrompt(req: BatchRequest): string {

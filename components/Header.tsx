@@ -2,16 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LOCALES } from '@/lib/domain';
 import { useI18n } from '@/lib/client/I18n';
+import { LanguageSwitch } from './LanguageSwitch';
 import { Wordmark } from './Wordmark';
 import { Icon } from './Icon';
-
-export function swapLocale(pathname: string, locale: string): string {
-  const parts = pathname.split('/');
-  parts[1] = locale;
-  return parts.join('/') || `/${locale}`;
-}
 
 type NavItem = {
   href: string;
@@ -63,13 +57,7 @@ export function Header({ tabs = true }: { tabs?: boolean }) {
             ))}
           </nav>
           <div className="header-actions">
-            <div className="lang-switch" role="group" aria-label={t.nav.language}>
-              {LOCALES.map((l) => (
-                <a key={l} href={swapLocale(pathname, l)} aria-current={l === locale} hrefLang={l}>
-                  {l.toUpperCase()}
-                </a>
-              ))}
-            </div>
+            <LanguageSwitch />
           </div>
         </div>
       </header>

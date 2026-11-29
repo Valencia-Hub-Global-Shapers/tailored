@@ -1,5 +1,6 @@
 import type { Locale, Topic } from '@/lib/domain';
 
+// NEWS CONFIG per language (NATIVE, FALLBACK and QUERIES below).
 // Google News editions that exist natively. Anything else falls back to a
 // broad edition in the player's language with the country in the query.
 const NATIVE: Record<Locale, Record<string, string>> = {
@@ -16,6 +17,13 @@ const NATIVE: Record<Locale, Record<string, string>> = {
   },
 };
 
+// Broad edition used when a country has no native edition in the language,
+// with the country added to the search instead.
+const FALLBACK: Record<Locale, { hl: string; gl: string; ceid: string }> = {
+  en: { hl: 'en-US', gl: 'US', ceid: 'US:en' },
+  es: { hl: 'es-419', gl: 'MX', ceid: 'MX:es-419' },
+};
+
 export interface Edition {
   hl: string;
   gl: string;
@@ -28,10 +36,7 @@ export function editionFor(locale: Locale, country: string): Edition {
   if (hl) {
     return { hl, gl: country, ceid: `${country}:${hl}`, countryInQuery: false };
   }
-  if (locale === 'es') {
-    return { hl: 'es-419', gl: 'MX', ceid: 'MX:es-419', countryInQuery: true };
-  }
-  return { hl: 'en-US', gl: 'US', ceid: 'US:en', countryInQuery: true };
+  return { ...FALLBACK[locale], countryInQuery: true };
 }
 
 const QUERIES: Record<Locale, Record<Topic, string>> = {

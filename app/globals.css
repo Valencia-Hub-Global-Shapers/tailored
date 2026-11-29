@@ -1676,3 +1676,19 @@ a.tech-pill:hover { border-color: var(--ink); border-left-color: var(--accent); 
 .privacy h2 { font-size: 24px; letter-spacing: -0.01em; }
 .privacy section p { margin-top: 10px; }
 .privacy-updated { margin-top: 8px; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+
+/* Language menu, used when there are more than three languages. */
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 38px;
+  padding: 0 28px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b6559' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

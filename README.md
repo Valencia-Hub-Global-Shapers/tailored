@@ -85,12 +85,15 @@ lib/
   content.ts           pool de titulares, caché y edición diaria
   game.ts              partidas, corrección y resúmenes
   standing.ts          percentiles y estadísticas
+  locales.ts           registro de idiomas (la única lista de idiomas)
   i18n/                textos en inglés y castellano
 components/            tarjeta de noticia, cabecera, percentiles...
 ```
 
 ## Documentación
 
+- [Cómo añadir un idioma](docs/anadir-un-idioma.md): la ficha del registro, los
+  cinco catálogos que pide el compilador y lo que hay que revisar a mano.
 - [Guía de despliegue](docs/despliegue.md): Vercel, Neon y Gemini paso a paso,
   también desde la terminal (`npm run setup:vercel`, `npm run check:deploy`; funcionan también en Windows).
 - [Cómo se generan los bulos](docs/como-se-generan-los-bulos.md): qué se le

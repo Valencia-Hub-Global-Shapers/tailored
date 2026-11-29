@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { isLocale, type Locale } from '@/lib/domain';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/domain';
 import { fmt, getDict } from '@/lib/i18n';
 
 export const runtime = 'nodejs';
@@ -50,8 +50,8 @@ function Wordmark({ size, onDark = false }: { size: number; onDark?: boolean }) 
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const l = url.searchParams.get('l') ?? 'en';
-  const locale: Locale = isLocale(l) ? l : 'en';
+  const l = url.searchParams.get('l') ?? DEFAULT_LOCALE;
+  const locale: Locale = isLocale(l) ? l : DEFAULT_LOCALE;
   const t = getDict(locale);
   const mode = url.searchParams.get('m');
   const story = url.searchParams.get('f') === 'story';

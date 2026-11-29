@@ -1,4 +1,4 @@
-import type { Locale, Technique, Topic } from '@/lib/domain';
+import { LOCALES, type Locale, type Technique, type Topic } from '@/lib/domain';
 
 // Bundled pool used only when no GEMINI_API_KEY is configured, so the game
 // runs end to end in local development. The UI flags every demo session.
@@ -135,10 +135,28 @@ const fakeEs: Fake[] = [
     ['"Admiten" sin nombre', 'Ataca al propio dato', 'Ninguna auditoría independiente']],
 ];
 
-function build(locale: Locale, reals: [Topic, string][], fakes: Fake[]): DemoItem[] {
-  const verify = locale === 'es'
-    ? 'Titular ilustrativo de la demo. En la versión en vivo verás la fuente real y el enlace.'
-    : 'Illustrative demo headline. In the live version you see the real outlet and link.';
+interface DemoPack {
+  reals: [Topic, string][];
+  fakes: Fake[];
+  /** Shown under demo headlines that pose as real news. */
+  verify: string;
+}
+
+// One pack per language; the compiler flags a language without one.
+const DEMO: Record<Locale, DemoPack> = {
+  en: {
+    reals: realEn,
+    fakes: fakeEn,
+    verify: 'Illustrative demo headline. In the live version you see the real outlet and link.',
+  },
+  es: {
+    reals: realEs,
+    fakes: fakeEs,
+    verify: 'Titular ilustrativo de la demo. En la versión en vivo verás la fuente real y el enlace.',
+  },
+};
+
+function build(locale: Locale, { reals, fakes, verify }: DemoPack): DemoItem[] {
   return [
     ...reals.map(([topic, headline]): DemoItem => ({
       locale, kind: 'real', topic, headline, sourceName: 'Demo', verify,
@@ -149,7 +167,4 @@ function build(locale: Locale, reals: [Topic, string][], fakes: Fake[]): DemoIte
   ];
 }
 
-export const DEMO_ITEMS: DemoItem[] = [
-  ...build('en', realEn, fakeEn),
-  ...build('es', realEs, fakeEs),
-];
+export const DEMO_ITEMS: DemoItem[] = LOCALES.flatMap((locale) => build(locale, DEMO[locale]));

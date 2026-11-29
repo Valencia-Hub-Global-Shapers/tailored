@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useHydrated } from '@/lib/client/useProfile';
+import { COMPACT_MAX } from '@/components/LanguageSwitch';
+import { localeConfig } from '@/lib/locales';
 import { Icon } from '@/components/Icon';
 import { Wordmark } from '@/components/Wordmark';
 import { format, useI18n } from '@/lib/client/I18n';
@@ -86,8 +88,9 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
     saveProfile(profile);
     try {
       await syncProfile(profile);
-      const target = next && /^\/(en|es)\/[a-z/]*$/.test(next) ? next : `/${playLocale}/play`;
-      router.push(target.replace(/^\/(en|es)/, `/${playLocale}`));
+      const localePattern = LOCALES.join('|');
+      const target = next && new RegExp(`^/(${localePattern})/[a-z/]*$`).test(next) ? next : `/${playLocale}/play`;
+      router.push(target.replace(new RegExp(`^/(${localePattern})`), `/${playLocale}`));
     } catch (err) {
       setError(err instanceof ApiError && err.code === 'rate_limited' ? t.common.tooMany : t.common.error);
       setBusy(false);
@@ -183,13 +186,19 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
               )}
               <div className="field">
                 <label>{t.onboarding.place.language}</label>
-                <div className="segmented" role="group">
-                  {LOCALES.map((l) => (
-                    <button key={l} aria-pressed={playLocale === l} onClick={() => setPlayLocale(l)}>
-                      {l === 'en' ? 'English' : 'Español'}
-                    </button>
-                  ))}
-                </div>
+                {LOCALES.length > COMPACT_MAX ? (
+                  <select className="select" value={playLocale} onChange={(e) => setPlayLocale(e.target.value as Locale)}>
+                    {LOCALES.map((l) => <option key={l} value={l}>{localeConfig(l).label}</option>)}
+                  </select>
+                ) : (
+                  <div className="segmented" role="group">
+                    {LOCALES.map((l) => (
+                      <button key={l} aria-pressed={playLocale === l} onClick={() => setPlayLocale(l)}>
+                        {localeConfig(l).label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </>
           )}

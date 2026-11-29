@@ -10,6 +10,7 @@ import { countryName, regionName } from '@/lib/geo';
 import { generateBatch } from '@/lib/ai/gemini';
 import type { TopicRequest } from '@/lib/ai/prompt';
 import { topicLabel } from '@/lib/i18n';
+import { localeConfig } from '@/lib/locales';
 
 /* ---------- Fakes (Gemini, budgeted) ---------- */
 
@@ -42,7 +43,7 @@ async function generatedToday(seg: Segment, topics: PoolTopic[]): Promise<Map<st
 }
 
 function labelFor(seg: Segment, topic: PoolTopic): string {
-  if (topic === 'top') return seg.locale === 'es' ? 'la actualidad del día' : "today's top stories";
+  if (topic === 'top') return localeConfig(seg.locale).topStories;
   if (topic.startsWith('local:')) {
     const place = topic === 'local:country'
       ? countryName(seg.country, seg.locale)

@@ -31,7 +31,7 @@ describe('issueNumber', () => {
 describe('guards', () => {
   it('accepts only known values', () => {
     expect(isLocale('es')).toBe(true);
-    expect(isLocale('fr')).toBe(false);
+    expect(isLocale('xx')).toBe(false);
     expect(isConfidence(3)).toBe(true);
     expect(isConfidence(4)).toBe(false);
     expect(isTechnique('urgency')).toBe(true);

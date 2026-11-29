@@ -1,12 +1,7 @@
 // Core vocabulary shared by server and client. Labels live in lib/i18n.
 
-export const LOCALES = ['en', 'es'] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = 'en';
-
-export function isLocale(value: string): value is Locale {
-  return (LOCALES as readonly string[]).includes(value);
-}
+// Languages live in lib/locales.ts (the language registry).
+export { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from './locales';
 
 export const AGE_BANDS = [
   '14-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+',

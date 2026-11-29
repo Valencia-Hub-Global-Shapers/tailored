@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import { Analytics } from '@vercel/analytics/next';
 import { LOCALES, isLocale } from '@/lib/domain';
+import { localeConfig } from '@/lib/locales';
 import { getDict } from '@/lib/i18n';
 import { I18nProvider } from '@/lib/client/I18n';
 import { siteUrl } from '@/lib/site';
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
       siteName: 'TAIlored',
       title: t.meta.title,
       description: t.meta.description,
-      locale: locale === 'es' ? 'es_ES' : 'en_GB',
+      locale: localeConfig(locale).openGraph,
       images: [{ url: `/api/og?l=${locale}`, width: 1200, height: 630 }],
     },
     twitter: { card: 'summary_large_image', title: t.meta.title, description: t.meta.description },
@@ -75,7 +76,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} className={`${newsreader.variable} ${workSans.variable}`}>
+    <html lang={locale} dir={localeConfig(locale).dir} className={`${newsreader.variable} ${workSans.variable}`}>
       <body>
         <I18nProvider locale={locale} dict={getDict(locale)}>
           {children}

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/client/I18n';
+import type { Locale } from '@/lib/domain';
 
 interface Sample {
   kicker: string;
@@ -13,7 +14,7 @@ interface Sample {
   why: string;
 }
 
-const SAMPLES: Record<'en' | 'es', Sample[]> = {
+const HERO_SAMPLES: Record<Locale, Sample[]> = {
   en: [
     {
       kicker: 'Housing', time: '3 h ago', kind: 'fake', tag: 'Invented numbers',
@@ -53,7 +54,7 @@ const SAMPLES: Record<'en' | 'es', Sample[]> = {
 export function HeroStack() {
   const { locale, t } = useI18n();
   const reduce = useReducedMotion();
-  const samples = SAMPLES[locale];
+  const samples = HERO_SAMPLES[locale];
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
 
