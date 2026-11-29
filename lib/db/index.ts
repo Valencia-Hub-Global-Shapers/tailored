@@ -46,20 +46,25 @@ export async function migrate(session: Session): Promise<number[]> {
   }
 }
 
-// Connection string for Postgres. The Vercel and Neon integration creates
-// several variables (DATABASE_URL, POSTGRES_URL, POSTGRES_PRISMA_URL, direct
-// "unpooled" ones...) and may prefix them. We use, in order: DATABASE_URL,
+// Which variable holds the Postgres connection string. The Vercel and Neon
+// integration creates several (DATABASE_URL, POSTGRES_URL, a Prisma-specific
+// one, direct "unpooled" ones) and may prefix them. Order: DATABASE_URL,
 // POSTGRES_URL, then any other Postgres URL, always preferring the pooled
 // connection and avoiding the Prisma-specific one.
-export function databaseUrl(env: Record<string, string | undefined> = process.env): string | null {
-  if (env.DATABASE_URL) return env.DATABASE_URL;
-  if (env.POSTGRES_URL) return env.POSTGRES_URL;
+export function databaseVariable(env: Record<string, string | undefined> = process.env): string | null {
+  if (env.DATABASE_URL) return 'DATABASE_URL';
+  if (env.POSTGRES_URL) return 'POSTGRES_URL';
   const urls = Object.entries(env).filter(
     ([, v]) => typeof v === 'string' && /^postgres(ql)?:\/\//.test(v),
   ) as [string, string][];
   const pooled = urls.find(([k]) => !/UNPOOLED|NON_POOLING|PRISMA|NO_SSL/i.test(k));
   const direct = urls.find(([k]) => !/PRISMA|NO_SSL/i.test(k));
-  return (pooled ?? direct ?? urls[0])?.[1] ?? null;
+  return (pooled ?? direct ?? urls[0])?.[0] ?? null;
+}
+
+export function databaseUrl(env: Record<string, string | undefined> = process.env): string | null {
+  const name = databaseVariable(env);
+  return name ? env[name] ?? null : null;
 }
 
 function pgliteDir(): string {

@@ -89,7 +89,8 @@ components/            tarjeta de noticia, cabecera, percentiles...
 
 ## Documentación
 
-- [Guía de despliegue](docs/despliegue.md): Vercel, Neon y Gemini paso a paso.
+- [Guía de despliegue](docs/despliegue.md): Vercel, Neon y Gemini paso a paso,
+  también desde la terminal (`npm run setup:vercel`, `npm run check:deploy`).
 - [Cómo se generan los bulos](docs/como-se-generan-los-bulos.md): qué se le
   envía al modelo, qué devuelve, las 8 técnicas y sus limitaciones.
 

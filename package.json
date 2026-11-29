@@ -12,7 +12,9 @@
     "regions": "node scripts/build-regions.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:deploy": "node scripts/check-deploy.mjs",
+    "setup:vercel": "bash scripts/setup-vercel.sh"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

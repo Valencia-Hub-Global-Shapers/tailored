@@ -172,6 +172,63 @@ Notas:
 
 ---
 
+## 4b. Alternativa: hacerlo desde la terminal
+
+Todo lo de los apartados 4 a 6 se puede hacer sin entrar al panel de Vercel.
+Necesitas Node.js y haber clonado el repositorio. El CLI de Vercel se ejecuta
+con `npx`, no hay que instalar nada.
+
+```bash
+npm install
+npm run setup:vercel
+```
+
+El script, paso a paso:
+
+1. Inicia sesión en Vercel (abre el navegador la primera vez).
+2. Enlaza la carpeta con tu proyecto `tailored`.
+3. Genera `ADMIN_PASSWORD`, `RATE_LIMIT_SALT` y `CRON_SECRET` y los guarda como
+   variables **sensibles** de Production. **Te muestra la contraseña del panel
+   una sola vez**: guárdala en el gestor de contraseñas.
+4. Te pide la clave de Gemini (sin mostrarla en pantalla), la URL pública, el
+   email de contacto y el presupuesto diario.
+5. Ofrece desplegar a producción y ejecutar la comprobación.
+
+Si una variable ya existe, **no la toca**: puedes volver a ejecutarlo sin
+miedo. Los valores no se guardan en ningún archivo.
+
+### Comprobar un despliegue
+
+```bash
+npm run check:deploy -- https://TU-URL
+```
+
+Comprueba que las páginas responden, que la base de datos contesta, que el
+sitio no está en modo demo y que el panel está activado. Si además pones la
+contraseña del panel, te dice **qué variables faltan** (solo si están o no
+puestas, nunca su valor), qué variable usa para la base de datos, cuántas
+migraciones hay aplicadas y cuántas peticiones a Gemini llevas hoy:
+
+```bash
+ADMIN_PASSWORD='la-contraseña' npm run check:deploy -- https://TU-URL
+```
+
+Termina con código de error si algo falla, así que también sirve para
+automatizarlo. Añade `--allow-demo` si quieres que el modo demo no cuente como
+fallo (por ejemplo, en una prueba previa).
+
+### Otros comandos útiles de Vercel
+
+```bash
+npx vercel env ls --environment production     # qué variables hay (sin valores)
+npx vercel env add NOMBRE --environment production --sensitive   # añadir una
+npx vercel env add NOMBRE --environment production --force       # sustituir una
+npx vercel deploy --prod                       # desplegar la carpeta actual
+```
+
+La **clave de Gemini** es lo único que no se puede crear desde aquí: se genera
+en https://aistudio.google.com/apikey con la cuenta de Google del hub.
+
 ## 5. Redesplegar
 
 1. Ve a la pestaña **Deployments**.

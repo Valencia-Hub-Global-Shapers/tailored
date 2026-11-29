@@ -497,7 +497,7 @@ export const en = {
     gs: 'The Global Shapers Community is an initiative of the World Economic Forum.',
     aiwareness: 'AIwareness',
     privacy: 'Privacy',
-    rights: 'Free to play. No ads. No tracking.',
+    rights: 'Free to play. No ads. No tracking cookies.',
   },
   privacy: {
     title: 'Privacy',
@@ -534,7 +534,7 @@ export const en = {
       {
         h: 'Who else is involved',
         p: [
-          'Vercel hosts the website and Neon hosts the database. Google Gemini writes the fake headlines: it receives only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier. Some of these providers may process data outside the European Union.',
+          'Vercel hosts the website and Neon hosts the database. Vercel Web Analytics counts page views in aggregate, without cookies and without identifying you. Google Gemini writes the fake headlines: it receives only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier. Some of these providers may process data outside the European Union.',
         ],
       },
       {

@@ -499,7 +499,7 @@ export const es: Dict = {
     gs: 'La Global Shapers Community es una iniciativa del Foro Económico Mundial.',
     aiwareness: 'AIwareness',
     privacy: 'Privacidad',
-    rights: 'Gratis. Sin anuncios. Sin rastreo.',
+    rights: 'Gratis. Sin anuncios. Sin cookies de seguimiento.',
   },
   privacy: {
     title: 'Privacidad',
@@ -536,7 +536,7 @@ export const es: Dict = {
       {
         h: 'Quién más interviene',
         p: [
-          'Vercel aloja la web y Neon la base de datos. Google Gemini escribe los bulos: solo recibe un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador. Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea.',
+          'Vercel aloja la web y Neon la base de datos. Vercel Web Analytics cuenta las visitas de forma agregada, sin cookies y sin identificarte. Google Gemini escribe los bulos: solo recibe un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador. Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea.',
         ],
       },
       {

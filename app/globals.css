@@ -19,6 +19,17 @@
   --blue: #054985;
   --blue-ink: #054985;
   --blue-deep: #04365f;
+
+  /* Surfaces that are always a coloured band (science, footer, featured
+     card) and solid fills that carry white text. Each has a dark-mode value
+     chosen for contrast and for sitting quietly on the dark page. */
+  --band: #04365f;
+  --band-edge: transparent;
+  --blue-solid: #054985;
+  --blue-solid-hover: #04365f;
+  --accent-solid: #d6521d;
+  --accent-solid-hover: #b4400e;
+  --cta-bg: #d6521d;
   --blue-wash: #e7eef5;
   --accent: #d6521d;
   --accent-ink: #b4400e;
@@ -62,6 +73,13 @@
     --accent-wash: #2c1d17;
     --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.2), 0 18px 40px -20px rgba(0, 0, 0, 0.7);
     --shadow-sheet: 0 -24px 60px -24px rgba(0, 0, 0, 0.8);
+    --band: #0f2a44;
+    --band-edge: #1f3d5c;
+    --blue-solid: #2f6aa8;
+    --blue-solid-hover: #3b78b8;
+    --accent-solid: #c14d1a;
+    --accent-solid-hover: #d4581f;
+    --cta-bg: #b84a1a;
     color-scheme: dark;
   }
 }
@@ -83,6 +101,13 @@
   --accent-wash: #2c1d17;
   --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.2), 0 18px 40px -20px rgba(0, 0, 0, 0.7);
   --shadow-sheet: 0 -24px 60px -24px rgba(0, 0, 0, 0.8);
+  --band: #0f2a44;
+  --band-edge: #1f3d5c;
+  --blue-solid: #2f6aa8;
+  --blue-solid-hover: #3b78b8;
+  --accent-solid: #c14d1a;
+  --accent-solid-hover: #d4581f;
+  --cta-bg: #b84a1a;
   color-scheme: dark;
 }
 
@@ -186,9 +211,9 @@ img, svg { display: block; max-width: 100%; }
 
 /* ---------- Buttons ---------- */
 .btn {
-  --btn-bg: var(--blue);
+  --btn-bg: var(--blue-solid);
   --btn-fg: #fff;
-  --btn-bd: var(--blue);
+  --btn-bd: var(--blue-solid);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -207,14 +232,14 @@ img, svg { display: block; max-width: 100%; }
   transition: transform 0.15s var(--ease), background 0.2s, border-color 0.2s, color 0.2s;
   user-select: none;
 }
-.btn:hover { --btn-bg: var(--blue-deep); --btn-bd: var(--blue-deep); }
+.btn:hover { --btn-bg: var(--blue-solid-hover); --btn-bd: var(--blue-solid-hover); }
 .btn:active { transform: translateY(1px) scale(0.99); }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 .btn .arrow { transition: transform 0.2s var(--ease); }
 .btn:hover .arrow { transform: translateX(3px); }
 
-.btn-accent { --btn-bg: var(--accent); --btn-bd: var(--accent); }
-.btn-accent:hover { --btn-bg: var(--accent-ink); --btn-bd: var(--accent-ink); }
+.btn-accent { --btn-bg: var(--accent-solid); --btn-bd: var(--accent-solid); }
+.btn-accent:hover { --btn-bg: var(--accent-solid-hover); --btn-bd: var(--accent-solid-hover); }
 
 .btn-ghost {
   --btn-bg: transparent;
@@ -223,7 +248,7 @@ img, svg { display: block; max-width: 100%; }
 }
 .btn-ghost:hover { --btn-bg: var(--paper-2); --btn-bd: var(--ink); --btn-fg: var(--ink); }
 
-.btn-light { --btn-bg: var(--paper); --btn-fg: var(--blue-deep); --btn-bd: var(--paper); }
+.btn-light { --btn-bg: #faf7f0; --btn-fg: #04365f; --btn-bd: #faf7f0; }
 .btn-light:hover { --btn-bg: #fff; --btn-bd: #fff; }
 
 .btn-outline-light {
@@ -329,7 +354,8 @@ img, svg { display: block; max-width: 100%; }
 
 /* ---------- Footer ---------- */
 .site-footer {
-  background: var(--blue-deep);
+  background: var(--band);
+  border-top: 1px solid var(--band-edge);
   color: var(--on-blue);
   padding: 36px 0 22px;
   font-size: 14px;
@@ -444,7 +470,7 @@ img, svg { display: block; max-width: 100%; }
 /* ---------- Ticker band ---------- */
 .ticker {
   margin-top: 56px;
-  background: var(--blue-deep);
+  background: var(--band);
   color: var(--on-blue);
   border-top: 1px solid var(--line-on-blue);
   border-bottom: 1px solid var(--line-on-blue);
@@ -603,8 +629,9 @@ img, svg { display: block; max-width: 100%; }
 
 /* Science */
 .science-band {
-  background: var(--blue-deep);
+  background: var(--band);
   color: var(--on-blue);
+  border-block: 1px solid var(--band-edge);
 }
 .science-band h2, .science-band h3 { color: #fff; }
 .science-band .section-head p { color: var(--on-blue); }
@@ -752,7 +779,7 @@ img, svg { display: block; max-width: 100%; }
 .faq details p { padding: 0 0 24px; max-width: 44rem; }
 
 .final {
-  background: var(--accent);
+  background: var(--cta-bg);
   color: #fff;
   padding: 80px 0;
 }
@@ -994,7 +1021,8 @@ img, svg { display: block; max-width: 100%; }
   overflow: hidden;
 }
 .hub-mode:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--shadow-card); }
-.hub-mode.featured { background: var(--blue-deep); border-color: var(--blue-deep); color: var(--on-blue); }
+.hub-mode.featured { background: var(--band); border-color: var(--band-edge); color: var(--on-blue); }
+.hub-mode.featured:hover { border-color: var(--on-blue-dim); }
 .hub-mode.featured h2 { color: #fff; }
 .hub-mode.featured .hub-kicker { color: var(--gold); }
 .hub-mode.featured .hub-side { color: var(--on-blue-dim); }
@@ -1161,7 +1189,7 @@ img, svg { display: block; max-width: 100%; }
 .verdict.fake { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-wash); }
 .verdict.fake:hover { background: var(--accent); color: #fff; }
 .verdict.real { border-color: var(--blue); color: var(--blue-ink); background: var(--blue-wash); }
-.verdict.real:hover { background: var(--blue); color: #fff; }
+.verdict.real:hover { background: var(--blue-solid); color: #fff; }
 .verdict[disabled] { opacity: 0.5; pointer-events: none; }
 
 /* Reveal sheet */
@@ -1290,7 +1318,7 @@ img, svg { display: block; max-width: 100%; }
   font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
   color: #fff;
 }
-.grid-row span.right { background: var(--blue); }
+.grid-row span.right { background: var(--blue-solid); }
 .grid-row span.wrong { background: var(--accent); }
 .kv {
   display: grid;
@@ -1424,7 +1452,8 @@ img, svg { display: block; max-width: 100%; }
   margin-top: 28px;
   padding: 28px 22px;
   border-radius: var(--r-lg);
-  background: var(--blue-deep);
+  background: var(--band);
+  border: 1px solid var(--band-edge);
   color: var(--on-blue);
 }
 .challenge b {
@@ -1496,7 +1525,7 @@ img, svg { display: block; max-width: 100%; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .axis { fill: var(--muted); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .chart .bar-mark { fill: var(--blue); }
-.chart .bar-mark.on { fill: var(--blue-deep); }
+.chart .bar-mark.on { fill: var(--blue-solid-hover); }
 .chart .ref { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .chart .line-mark { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
 .chart .dot-mark { fill: var(--blue); stroke: var(--card); stroke-width: 2; }
