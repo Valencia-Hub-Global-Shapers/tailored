@@ -46,17 +46,20 @@ export async function migrate(session: Session): Promise<number[]> {
   }
 }
 
-// Connection string for Postgres. The Vercel and Neon integration may add a
-// custom prefix to the variable names (for example STORAGE_URL), so besides
-// DATABASE_URL we accept any variable that holds a Postgres URL, preferring
-// the pooled one over the direct ("unpooled") connection.
+// Connection string for Postgres. The Vercel and Neon integration creates
+// several variables (DATABASE_URL, POSTGRES_URL, POSTGRES_PRISMA_URL, direct
+// "unpooled" ones...) and may prefix them. We use, in order: DATABASE_URL,
+// POSTGRES_URL, then any other Postgres URL, always preferring the pooled
+// connection and avoiding the Prisma-specific one.
 export function databaseUrl(env: Record<string, string | undefined> = process.env): string | null {
   if (env.DATABASE_URL) return env.DATABASE_URL;
+  if (env.POSTGRES_URL) return env.POSTGRES_URL;
   const urls = Object.entries(env).filter(
     ([, v]) => typeof v === 'string' && /^postgres(ql)?:\/\//.test(v),
   ) as [string, string][];
-  const pooled = urls.find(([k]) => !/UNPOOLED|NON_POOLING/i.test(k));
-  return (pooled ?? urls[0])?.[1] ?? null;
+  const pooled = urls.find(([k]) => !/UNPOOLED|NON_POOLING|PRISMA|NO_SSL/i.test(k));
+  const direct = urls.find(([k]) => !/PRISMA|NO_SSL/i.test(k));
+  return (pooled ?? direct ?? urls[0])?.[1] ?? null;
 }
 
 function pgliteDir(): string {
