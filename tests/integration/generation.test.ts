@@ -6,9 +6,14 @@ import { player, stubServices } from './helpers';
 // Live mode with Google News and Gemini stubbed: checks how many AI
 // requests real play actually costs.
 
-beforeEach(() => {
+// Cool-offs on failing models are stored in the database and would leak
+// from one test into the next.
+const clearBlocks = () => sql(`delete from gen_locks where key like 'quota:%'`);
+
+beforeEach(async () => {
   process.env.GEMINI_API_KEY = 'test-key';
   process.env.GEMINI_DAILY_BUDGET = '100';
+  await clearBlocks();
 });
 
 afterEach(() => {
@@ -70,7 +75,7 @@ describe('a failing daily model', () => {
   );
 
   // One country per case: a saved daily edition is reused for the whole day.
-  const cases = [['forbidden', 'PE'], ['invalid_json', 'CL'], ['empty', 'EC']] as const;
+  const cases = [['forbidden', 'PE'], ['invalid_json', 'CL'], ['empty', 'EC'], ['timeout', 'BO']] as const;
   for (const [kind, country] of cases) {
     it(`falls back to Flash-Lite when Flash answers with: ${kind}`, async () => {
       const log = stubServices({ badModel: { model: 'gemini-flash-latest', kind } });
@@ -82,6 +87,14 @@ describe('a failing daily model', () => {
       expect(log.gemini.some((g) => g.model === 'gemini-flash-lite-latest')).toBe(true);
     });
   }
+
+  it('stops asking a model that timed out, so the next country does not wait for it again', async () => {
+    const log = stubServices({ badModel: { model: 'gemini-flash-latest', kind: 'timeout' } });
+    await startRun(await player({ country: 'PY' }), 'daily');
+    await startRun(await player({ country: 'VE' }), 'daily');
+    const flashCalls = log.gemini.filter((g) => g.model.startsWith('gemini-flash-latest'));
+    expect(flashCalls).toHaveLength(1);
+  });
 
   it('does not save a daily edition that has no fakes, so the next player retries', async () => {
     // Both models unusable: the round is still playable (real headlines)...
@@ -101,7 +114,9 @@ describe('a failing daily model', () => {
     expect(run.items).toHaveLength(5);
     // ...but the set was not saved for the day.
     expect((await dailyBuckets())[0].n).toBe(before);
-    // Once the AI works again, the next player gets a proper edition.
+    // Once the AI works again (and the cool-off has passed), the next player
+    // gets a proper edition.
+    await clearBlocks();
     stubServices();
     const next = await startRun(await player({ country: 'UY' }), 'daily');
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [next.items.map((i) => i.id)]);

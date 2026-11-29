@@ -60,9 +60,14 @@ async function modelBlocked(model: string): Promise<boolean> {
   return row !== null;
 }
 
-async function blockModel(model: string, detail: string): Promise<void> {
-  const daily = /per ?day|PerDay|daily/i.test(detail);
-  const seconds = daily ? secondsToQuotaReset() : 60;
+// Skips a model for a while. Quota errors last until Google resets the
+// quota; slow or failing models only for a few minutes, so a bad moment at
+// Google does not make every player wait for the same timeout.
+async function blockModel(model: string, detail: string, seconds?: number): Promise<void> {
+  if (seconds === undefined) {
+    const daily = /per ?day|PerDay|daily/i.test(detail);
+    seconds = daily ? secondsToQuotaReset() : 60;
+  }
   await sql(
     `insert into gen_locks (key, until) values ($1, now() + make_interval(secs => $2))
      on conflict (key) do update set until = excluded.until`,
@@ -95,7 +100,7 @@ const SAFETY = [
 }));
 
 async function callModel(
-  model: string, apiKey: string, prompt: string, schema: object, noThinking: boolean,
+  model: string, apiKey: string, prompt: string, schema: object, noThinking: boolean, timeoutMs: number,
 ): Promise<Response> {
   const base = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com';
   const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -114,7 +119,7 @@ async function callModel(
       },
       safetySettings: SAFETY,
     }),
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: 'no-store',
   });
 }
@@ -155,6 +160,13 @@ function parseFakes(
   return out;
 }
 
+// A Vercel function may run 60 seconds. The whole generation has to fit with
+// room to spare, so the first model gets a short leash and the last one gets
+// whatever time is left.
+const TOTAL_MS = 50_000;
+const FIRST_MODEL_MS = 20_000;
+const MIN_ATTEMPT_MS = 8_000;
+
 // One request produces fakes for every topic in the batch. Each model is
 // tried in turn: any failure (quota, permission, server error, an unusable
 // or empty reply) moves on to the next one, and every real attempt counts
@@ -166,7 +178,16 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
   const prompt = buildPrompt(req);
   const keys = req.topics.map((t) => t.key);
   const problems: string[] = [];
-  for (const model of models(purpose)) {
+  const started = Date.now();
+  const order = models(purpose);
+  for (const [index, model] of order.entries()) {
+    const remaining = TOTAL_MS - (Date.now() - started);
+    if (remaining < MIN_ATTEMPT_MS) {
+      problems.push(`${model} not tried: out of time`);
+      break;
+    }
+    const last = index === order.length - 1;
+    const timeoutMs = last ? remaining : Math.min(FIRST_MODEL_MS, remaining - MIN_ATTEMPT_MS);
     if (await modelBlocked(model)) {
       problems.push(`${model} skipped: over its quota until reset`);
       continue;
@@ -175,19 +196,24 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
 
     let res: Response;
     try {
-      res = await callModel(model, apiKey, prompt, responseSchema(keys), true);
+      res = await callModel(model, apiKey, prompt, responseSchema(keys), true, timeoutMs);
       if (res.status === 400) {
         // Some models do not accept a zero thinking budget; retry as-is.
-        res = await callModel(model, apiKey, prompt, responseSchema(keys), false);
+        const left = TOTAL_MS - (Date.now() - started);
+        res = await callModel(model, apiKey, prompt, responseSchema(keys), false, Math.max(MIN_ATTEMPT_MS, Math.min(timeoutMs, left)));
       }
     } catch (error) {
+      // Timeout or network failure: stop using this model for ten minutes.
       problems.push(`${model} request failed: ${error instanceof Error ? error.message : error}`);
+      await blockModel(model, '', 600);
       continue;
     }
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
       problems.push(`${model} ${res.status}: ${detail.slice(0, 300)}`);
       if (res.status === 429) await blockModel(model, detail);
+      else if (res.status === 403 || res.status === 404) await blockModel(model, detail, 3600);
+      else if (res.status >= 500) await blockModel(model, detail, 300);
       continue;
     }
     const drafts = parseFakes(await res.json().catch(() => null), req, keys, model);

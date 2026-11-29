@@ -27,7 +27,7 @@ export interface ServiceLog {
 export function stubServices(opts: {
   failModel?: string;
   // Make one model fail in a different way than a quota error.
-  badModel?: { model: string; kind: 'forbidden' | 'invalid_json' | 'empty' };
+  badModel?: { model: string; kind: 'forbidden' | 'invalid_json' | 'empty' | 'timeout' };
 } = {}): ServiceLog {
   const log: ServiceLog = { rss: [], gemini: [] };
   let n = 0;
@@ -54,6 +54,9 @@ export function stubServices(opts: {
       }
       if (opts.badModel?.model === model) {
         log.gemini.push({ model: `${model}:${opts.badModel.kind}`, topics: [] });
+        if (opts.badModel.kind === 'timeout') {
+          throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+        }
         if (opts.badModel.kind === 'forbidden') {
           return new Response(JSON.stringify({ error: { code: 403, message: 'permission denied' } }), { status: 403 });
         }
