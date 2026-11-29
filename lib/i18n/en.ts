@@ -468,6 +468,7 @@ export const en = {
     play: 'Play now',
   },
   me: {
+    tabs: { record: 'Your record', standing: 'Where you stand' },
     eyebrow: 'You',
     title: 'Your record',
     stats: {

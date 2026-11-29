@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { YouTabs } from '@/components/YouTabs';
 import { Icon } from '@/components/Icon';
 import { useI18n } from '@/lib/client/I18n';
 import {
@@ -53,7 +54,6 @@ function MeInner() {
   if (!profile) {
     return (
       <AppShell>
-        <div className="eyebrow"><span>{t.me.eyebrow}</span></div>
         <h1 className="page-title">{t.me.noProfile}</h1>
         <Link className="btn btn-accent btn-lg" style={{ marginTop: 24 }} href={`/${locale}/start`}>
           {t.landing.finalCta}<Icon name="arrow" size={18} className="arrow" />
@@ -76,7 +76,7 @@ function MeInner() {
 
   return (
     <AppShell>
-      <div className="eyebrow"><span>{t.me.eyebrow}</span></div>
+      <YouTabs active="record" />
       <h1 className="page-title">{t.me.title}</h1>
 
       <div className="kv">

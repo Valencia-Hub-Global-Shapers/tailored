@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { YouTabs } from '@/components/YouTabs';
 import { Icon } from '@/components/Icon';
 import { PercentileTile, type ScopeStanding } from '@/components/Percentile';
 import { format, useI18n } from '@/lib/client/I18n';
@@ -53,7 +54,7 @@ export function Standing() {
 
   return (
     <AppShell>
-      <div className="eyebrow"><span>{t.standing.eyebrow}</span></div>
+      <YouTabs active="standing" />
       <h1 className="page-title">{t.standing.title}</h1>
       <p className="page-lead">{t.standing.lead}</p>
 

@@ -16,9 +16,9 @@ export function swapLocale(pathname: string, locale: string): string {
 type NavItem = {
   href: string;
   label: string;
-  icon: 'play' | 'book' | 'trophy' | 'user';
-  /** Highlight the item for any path under this prefix. */
-  match: string;
+  icon: 'play' | 'book' | 'user';
+  /** Highlight the item for any path under one of these prefixes. */
+  match: string[];
 };
 
 /** Single source of truth for navigation: used by the header and the mobile tab bar. */
@@ -26,19 +26,18 @@ function useNavItems(): NavItem[] {
   const { locale, t } = useI18n();
   const base = `/${locale}`;
   return [
-    { href: `${base}/play`, label: t.nav.play, icon: 'play', match: `${base}/play` },
-    { href: `${base}/guide`, label: t.nav.guide, icon: 'book', match: `${base}/guide` },
-    { href: `${base}/standing`, label: t.nav.boards, icon: 'trophy', match: `${base}/standing` },
-    { href: `${base}/me`, label: t.nav.me, icon: 'user', match: `${base}/me` },
+    { href: `${base}/play`, label: t.nav.play, icon: 'play', match: [`${base}/play`] },
+    { href: `${base}/guide`, label: t.nav.guide, icon: 'book', match: [`${base}/guide`] },
+    { href: `${base}/me`, label: t.nav.me, icon: 'user', match: [`${base}/me`, `${base}/standing`] },
   ];
 }
 
-function isActive(pathname: string, match: string): boolean {
-  return pathname === match || pathname.startsWith(`${match}/`);
+function isActive(pathname: string, match: string[]): boolean {
+  return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 }
 
 /**
- * Site-wide navigation. The same four destinations are reachable from every
+ * Site-wide navigation. The same three destinations are reachable from every
  * page: as links in the header on desktop and as a bottom tab bar on mobile.
  * Pass `tabs={false}` for pages that should not show the mobile tab bar.
  */

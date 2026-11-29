@@ -470,6 +470,7 @@ export const es: Dict = {
     play: 'Jugar ahora',
   },
   me: {
+    tabs: { record: 'Tu historial', standing: 'Tu posición' },
     eyebrow: 'Tú',
     title: 'Tu historial',
     stats: {

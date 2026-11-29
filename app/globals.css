@@ -339,7 +339,7 @@ img, svg { display: block; max-width: 100%; }
   left: 0; right: 0; bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   background: color-mix(in srgb, var(--paper) 94%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -369,6 +369,26 @@ img, svg { display: block; max-width: 100%; }
   .tabbar { display: none; }
   .has-tabbar { padding-bottom: 0; }
 }
+
+/* ---------- "You" section tabs (record / standing) ---------- */
+.you-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.you-tabs a {
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.you-tabs a + a { border-left: 1px solid var(--line-strong); }
+.you-tabs a[aria-current='page'] { background: var(--ink); color: var(--paper); }
 
 /* ---------- Footer ---------- */
 .site-footer {
