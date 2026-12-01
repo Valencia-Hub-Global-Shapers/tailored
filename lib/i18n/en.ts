@@ -132,10 +132,15 @@ export const en = {
     title1: 'Fake news is now',
     title2: 'tailored to you.',
     title3: 'Learn to spot the seams.',
-    lead: 'AI can write a convincing fake for every age, city and obsession. TAIlored uses that trick in reverse: it mixes real headlines with fakes written for you, then shows you exactly how they were stitched together.',
-    ctaDaily: "Play today's edition",
+    lead: 'AI already writes convincing fakes for every age, city and obsession. TAIlored mixes real headlines with fakes written for you, then shows you the tricks they use to fool you.',
+    pickLabel: 'Choose how to play',
+    pick: {
+      daily: 'Five headlines, the same for everyone in your country. New every morning.',
+      train: 'Fakes written for your profile, with a full breakdown.',
+      streak: 'One mistake and it is over. How far can you get?',
+    },
     ctaHow: 'How it works',
-    facts: '5 headlines · 1 minute · no sign-up',
+    facts: '3 modes · from 1 minute · no sign-up',
     ticker: [
       'Emotional bait', 'Borrowed authority', 'Invented numbers', 'Us versus them',
       'False urgency', 'The twisted fact', 'Hidden plot', 'Shoot the messenger',
@@ -185,8 +190,8 @@ export const en = {
       },
     ],
     modesEyebrow: 'Ways to play',
-    modesTitle: 'Come back tomorrow. That is the point.',
-    modesLead: 'Inoculation fades without boosters. Short, regular practice keeps it working for months, so the game is built to be played often.',
+    modesTitle: 'Three ways to play.',
+    modesLead: 'Pick one for the time you have, and come back tomorrow. Inoculation fades without boosters: short, regular practice keeps it working for months.',
     modes: {
       daily: {
         name: 'The Daily Edition',

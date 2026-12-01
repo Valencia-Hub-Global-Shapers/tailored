@@ -134,10 +134,15 @@ export const es: Dict = {
     title1: 'La desinformación',
     title2: 'ya se hace a tu medida.',
     title3: 'Aprende a ver las costuras.',
-    lead: 'La IA puede escribir un bulo convincente para cada edad, ciudad e interés. TAIlored usa ese truco al revés: mezcla titulares reales con bulos escritos para ti y después te enseña exactamente cómo se cosieron.',
-    ctaDaily: 'Jugar la edición de hoy',
+    lead: 'La IA ya escribe bulos a medida de cada edad, ciudad e interés. TAIlored mezcla titulares reales con bulos escritos para ti y luego te enseña qué trucos usan para engañarte.',
+    pickLabel: 'Elige cómo jugar',
+    pick: {
+      daily: 'Cinco titulares, los mismos para todo tu país. Nueva cada mañana.',
+      train: 'Bulos escritos para tu perfil, con análisis completo.',
+      streak: 'Un fallo y se acabó. ¿Hasta dónde llegas?',
+    },
     ctaHow: 'Cómo funciona',
-    facts: '5 titulares · 1 minuto · sin registro',
+    facts: '3 modos · desde 1 minuto · sin registro',
     ticker: [
       'Cebo emocional', 'Autoridad prestada', 'Cifras inventadas', 'Nosotros contra ellos',
       'Falsa urgencia', 'El hecho retorcido', 'Complot oculto', 'Matar al mensajero',
@@ -187,8 +192,8 @@ export const es: Dict = {
       },
     ],
     modesEyebrow: 'Formas de jugar',
-    modesTitle: 'Vuelve mañana. De eso se trata.',
-    modesLead: 'La inoculación se desvanece sin refuerzos. Practicar poco y a menudo la mantiene durante meses, así que el juego está pensado para jugarse a diario.',
+    modesTitle: 'Tres formas de jugar.',
+    modesLead: 'Elige según el tiempo que tengas, y vuelve mañana. La inoculación se desvanece sin refuerzos: practicar poco y a menudo la mantiene durante meses.',
     modes: {
       daily: {
         name: 'La Edición Diaria',

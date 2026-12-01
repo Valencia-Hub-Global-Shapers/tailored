@@ -9,6 +9,8 @@ import { WithHubLink } from '@/components/HubLink';
 import { HeroStack } from '@/components/landing/HeroStack';
 import { LiveStats } from '@/components/landing/LiveStats';
 
+const MODE_ORDER = ['daily', 'train', 'streak'] as const;
+
 function Eyebrow({ no, children, dark }: { no?: string; children: React.ReactNode; dark?: boolean }) {
   return (
     <div className={`eyebrow${dark ? ' on-dark' : ''}`}>
@@ -39,14 +41,26 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
               </h1>
               <p className="hero-sub">{L.title3}</p>
               <p className="hero-lead">{L.lead}</p>
-              <div className="hero-cta">
-                <Link className="btn btn-accent btn-lg" href={`/${locale}/play/daily`}>
-                  {L.ctaDaily}
-                  <Icon name="arrow" size={18} className="arrow" />
-                </Link>
-                <a className="btn btn-ghost btn-lg" href="#how">{L.ctaHow}</a>
-              </div>
-              <p className="hero-facts">{L.facts}</p>
+              <nav className="hero-pick" aria-labelledby="hero-pick-label">
+                <p className="hero-pick-label" id="hero-pick-label">{L.pickLabel}</p>
+                {MODE_ORDER.map((m) => (
+                  <Link
+                    key={m}
+                    className={`pick${m === 'daily' ? ' featured' : ''}`}
+                    href={`/${locale}/play/${m}`}
+                  >
+                    <span className="pick-body">
+                      <span className="pick-name">{L.modes[m].name}</span>
+                      <span className="pick-text">{L.pick[m]}</span>
+                    </span>
+                    <Icon name="arrow" size={20} className="arrow" />
+                  </Link>
+                ))}
+              </nav>
+              <p className="hero-facts">
+                <span>{L.facts}</span>
+                <a className="link" href="#how">{L.ctaHow}</a>
+              </p>
             </div>
             <HeroStack />
           </div>
@@ -59,29 +73,10 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
           </div>
         </section>
 
-        <section className="section" id="why">
-          <div className="wrap">
-            <div className="section-head">
-              <Eyebrow no="01">{L.whyEyebrow}</Eyebrow>
-              <h2>{L.whyTitle}</h2>
-              <p>{L.whyLead}</p>
-            </div>
-            <div className="stats">
-              {L.stats.map((s) => (
-                <div className="stat" key={s.figure}>
-                  <div className="stat-figure">{s.figure}</div>
-                  <p className="stat-text">{s.text}</p>
-                  <p className="stat-cite">{s.cite}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="section" id="how">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="02">{L.howEyebrow}</Eyebrow>
+              <Eyebrow no="01">{L.howEyebrow}</Eyebrow>
               <h2>{L.howTitle}</h2>
             </div>
             <div className="steps">
@@ -142,12 +137,12 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="section" id="modes">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="03">{L.modesEyebrow}</Eyebrow>
+              <Eyebrow no="02">{L.modesEyebrow}</Eyebrow>
               <h2>{L.modesTitle}</h2>
               <p>{L.modesLead}</p>
             </div>
             <div className="modes">
-              {(['daily', 'train', 'streak'] as const).map((m) => (
+              {MODE_ORDER.map((m) => (
                 <Link className="mode" key={m} href={`/${locale}/play/${m}`}>
                   <h3>{L.modes[m].name}</h3>
                   <p>{L.modes[m].text}</p>
@@ -155,7 +150,30 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
                     <b>{m === 'daily' ? '5' : m === 'train' ? '5' : '∞'}</b>
                     {L.modeUnits[m]}
                   </div>
+                  <span className="mode-cta">
+                    {t.play.start}
+                    <Icon name="arrow" size={16} className="arrow" />
+                  </span>
                 </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="why">
+          <div className="wrap">
+            <div className="section-head">
+              <Eyebrow no="03">{L.whyEyebrow}</Eyebrow>
+              <h2>{L.whyTitle}</h2>
+              <p>{L.whyLead}</p>
+            </div>
+            <div className="stats">
+              {L.stats.map((s) => (
+                <div className="stat" key={s.figure}>
+                  <div className="stat-figure">{s.figure}</div>
+                  <p className="stat-text">{s.text}</p>
+                  <p className="stat-cite">{s.cite}</p>
+                </div>
               ))}
             </div>
           </div>

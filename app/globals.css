@@ -477,13 +477,75 @@ img, svg { display: block; max-width: 100%; }
   font-size: 18px;
   color: var(--ink-soft);
 }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+/* Mode picker: every way to play is one tap away from the first screen. */
+.hero-pick {
+  display: grid;
+  gap: 10px;
+  max-width: 34rem;
+  margin-top: 30px;
+}
+.hero-pick-label {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-ink);
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s var(--ease), background 0.2s, border-color 0.2s;
+}
+.pick:hover { border-color: var(--ink); }
+.pick:active { transform: translateY(1px) scale(0.99); }
+.pick .arrow { flex: none; margin-left: auto; transition: transform 0.2s var(--ease); }
+.pick:hover .arrow { transform: translateX(3px); }
+.pick-body { display: grid; gap: 2px; }
+.pick-name {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.pick-text { font-size: 14px; line-height: 1.35; color: var(--ink-soft); }
+.pick.featured {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: #fff;
+}
+.pick.featured:hover {
+  border-color: var(--accent-solid-hover);
+  background: var(--accent-solid-hover);
+}
+.pick.featured .pick-text { color: rgba(255, 255, 255, 0.88); }
 .hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
   margin-top: 18px;
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+.hero-facts .link { text-transform: none; letter-spacing: 0; font-size: 15px; }
+/* On phones the modes come before the lead so they show without scrolling. */
+@media (max-width: 719px) {
+  .hero-copy { display: flex; flex-direction: column; }
+  .hero-sub { margin-top: 14px; }
+  .hero-pick { margin-top: 24px; }
+  .hero-lead { order: 1; margin-top: 24px; font-size: 16px; }
+  .hero-facts { order: 2; }
 }
 @media (min-width: 980px) {
   .hero { padding-top: 72px; }
@@ -664,6 +726,18 @@ img, svg { display: block; max-width: 100%; }
   margin-bottom: 4px;
 }
 .mode:hover h3 { color: var(--blue-ink); }
+.mode-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / 2;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.mode-cta .arrow { transition: transform 0.2s var(--ease); }
+.mode:hover .mode-cta .arrow { transform: translateX(3px); }
 
 /* Science */
 .science-band {
