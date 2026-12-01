@@ -539,13 +539,11 @@ img, svg { display: block; max-width: 100%; }
   color: var(--muted);
 }
 .hero-facts .link { text-transform: none; letter-spacing: 0; font-size: 15px; }
-/* On phones the modes come before the lead so they show without scrolling. */
+/* Tighter spacing on phones so the picker sits closer to the first screen. */
 @media (max-width: 719px) {
-  .hero-copy { display: flex; flex-direction: column; }
   .hero-sub { margin-top: 14px; }
+  .hero-lead { margin-top: 16px; font-size: 16px; }
   .hero-pick { margin-top: 24px; }
-  .hero-lead { order: 1; margin-top: 24px; font-size: 16px; }
-  .hero-facts { order: 2; }
 }
 @media (min-width: 980px) {
   .hero { padding-top: 72px; }
