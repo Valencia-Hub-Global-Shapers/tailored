@@ -220,6 +220,11 @@ export async function metrics(f: Filters) {
      ${f.days ? 'where day > current_date - $1::int' : ''} order by day`,
     f.days ? [f.days] : [],
   );
+  // Why recent rounds may have had no fakes (see logProblem in lib/content).
+  const problems = await sql<{ at: string; segment: string; stage: string; detail: string }>(
+    `select to_char(at at time zone 'utc', 'YYYY-MM-DD HH24:MI') as at, segment, stage, detail
+     from gen_problems where at > now() - interval '2 days' order by id desc limit 30`,
+  );
   const countryList = await sql<{ country: string }>(
     `select distinct country from participants order by country`,
   );
@@ -266,7 +271,7 @@ export async function metrics(f: Filters) {
     interests: interests.map((r) => ({ ...r, accuracy: pct(r.accuracy), fooled: pct(r.fooled) })),
     modes: modes.map((r) => ({ ...r, avg_correct: pct(r.avg_correct) })),
     content,
-    ai: { budget: dailyBudget(), usage },
+    ai: { budget: dailyBudget(), usage, problems },
     countryList: countryList.map((r) => r.country),
   };
 }

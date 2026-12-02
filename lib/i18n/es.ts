@@ -613,6 +613,9 @@ export const es: Dict = {
       interests: 'Intereses',
       content: 'Contenido y uso de la IA',
       contentLead: 'Peticiones a Gemini por día frente al presupuesto diario, y titulares añadidos al pool.',
+      problems: 'Problemas de generación (últimos 2 días)',
+      problemsLead: 'Por qué una partida puede haber salido sin bulos: el feed de noticias, Gemini o los filtros. Horas en UTC.',
+      noProblems: 'Sin problemas en los dos últimos días.',
     },
     charts: {
       playersPerDay: 'Jugadores por día',

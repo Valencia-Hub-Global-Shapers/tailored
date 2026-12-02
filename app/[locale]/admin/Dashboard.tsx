@@ -311,6 +311,23 @@ export function Dashboard() {
           </>
         )}
 
+        {data && (
+          <section className="admin-section">
+            <h2>{A.sections.problems}</h2>
+            <p className="block-help">{A.sections.problemsLead}</p>
+            {data.ai.problems.length ? (
+              <DataTable
+                columns={[{ key: 'at', label: '' }, { key: 'segment', label: '' }, { key: 'what', label: '' }]}
+                rows={data.ai.problems.map((r) => ({
+                  at: r.at, segment: r.segment, what: <><b>{r.stage}</b><br />{r.detail}</>,
+                }))}
+              />
+            ) : (
+              <p className="block-help">{A.sections.noProblems}</p>
+            )}
+          </section>
+        )}
+
         <section className="admin-section export">
           <h2>{A.export.title}</h2>
           <p className="block-help">{A.export.help}</p>

@@ -611,6 +611,9 @@ export const en = {
       interests: 'Interests',
       content: 'Content and AI usage',
       contentLead: 'Gemini requests per day against the daily budget, and headlines added to the pool.',
+      problems: 'Generation problems (last 2 days)',
+      problemsLead: 'Why a round may have come without fakes: the news feed, Gemini or the filters. Times in UTC.',
+      noProblems: 'No problems in the last two days.',
     },
     charts: {
       playersPerDay: 'Players per day',
