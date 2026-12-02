@@ -91,6 +91,14 @@ if (info?.config) {
     else bad(`${name} is not set. ${FIX[name] ?? ''}`);
   }
   if (info.ai) ok(`Gemini requests today: ${info.ai.callsToday} of a ${info.ai.dailyBudget} budget`);
+  if (info.problems?.length) {
+    warn(`content problems in the last two days (newest first):`);
+    for (const p of info.problems) {
+      console.log(`    ${new Date(p.at).toISOString().slice(0, 16)}  ${p.segment}  ${p.stage}: ${p.detail}`);
+    }
+  } else if (info.problems) {
+    ok('no content problems in the last two days');
+  }
 } else {
   warn('Set ADMIN_PASSWORD in your shell to also check which settings are present.');
 }

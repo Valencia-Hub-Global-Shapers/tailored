@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import {
-  acquire, DAILY_TOPIC_CAP, FRESH_HOURS, isDemo, NOBODY, PER_TOPIC, type PoolTopic, type Segment,
+  acquire, DAILY_TOPIC_CAP, FRESH_HOURS, isDemo, logProblem, NOBODY, PER_TOPIC, type PoolTopic, type Segment,
 } from './shared';
 import { realExamples } from './real';
 import { sql } from '@/lib/db';
@@ -92,14 +92,19 @@ export async function ensureFakes(opts: {
 
   try {
     const requests: TopicRequest[] = [];
+    const thin: string[] = [];
     for (const topic of short) {
       const examples = await realExamples(seg, topic);
+      if (examples.length < 3) thin.push(`${topic} (${examples.length})`);
       if (examples.length >= 3) {
         requests.push({
           key: topic, label: labelFor(seg, topic), examples,
           count: opts.perTopic ?? PER_TOPIC,
         });
       }
+    }
+    if (thin.length) {
+      await logProblem(seg, 'too few current real headlines to write fakes', thin.join(', '));
     }
     if (!requests.length) return;
     const drafts = await generateBatch({
@@ -122,7 +127,7 @@ export async function ensureFakes(opts: {
     }
   } catch (error) {
     // Budget spent or API down: callers fall back to older fakes.
-    console.error('[content] generation skipped', key, error instanceof Error ? error.message : error);
+    await logProblem(seg, 'generation skipped', error instanceof Error ? error.message : String(error));
   } finally {
     await sql(`delete from gen_locks where key = $1`, [key]);
   }

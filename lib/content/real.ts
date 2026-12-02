@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { acquire, EXAMPLE_MAX_HOURS, isDemo, REAL_REFRESH_SECONDS, type PoolTopic, type Segment } from './shared';
+import { acquire, EXAMPLE_MAX_HOURS, isDemo, logProblem, REAL_REFRESH_SECONDS, type PoolTopic, type Segment } from './shared';
 import { sql } from '@/lib/db';
 import type { Topic } from '@/lib/domain';
 import { fetchHeadlines } from '@/lib/news/rss';
@@ -17,6 +17,9 @@ export async function ensureReal(seg: Segment, topic: PoolTopic): Promise<void> 
     const headlines = await fetchHeadlines({
       locale: seg.locale, country: seg.country, topic: feedTopic, region,
     });
+    if (headlines.length < 3) {
+      await logProblem(seg, 'news feed nearly empty', `${topic}: ${headlines.length} headlines`);
+    }
     for (const h of headlines.slice(0, 30)) {
       await sql(
         `insert into items (id, kind, locale, country, topic, headline, source_name,
@@ -31,7 +34,7 @@ export async function ensureReal(seg: Segment, topic: PoolTopic): Promise<void> 
       );
     }
   } catch (error) {
-    console.error('[content] news feed failed', seg, topic, error);
+    await logProblem(seg, 'news feed failed', `${topic}: ${error instanceof Error ? error.message : error}`);
   }
 }
 

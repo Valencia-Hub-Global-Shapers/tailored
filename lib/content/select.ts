@@ -1,6 +1,6 @@
 import 'server-only';
 import {
-  FRESH_HOURS, interestTopics, isDemo, maxFakeAgeHours, seedDemo, segOf,
+  FRESH_HOURS, interestTopics, isDemo, logProblem, maxFakeAgeHours, seedDemo, segOf,
   type PlayerContext, type PoolTopic, type Segment,
 } from './shared';
 import { ensureReal } from './real';
@@ -126,6 +126,9 @@ export async function pickTraining(p: PlayerContext, n: number): Promise<Candida
     candidates({ seg, topics, kind: 'real', participantId: p.id, limit: 40 }),
     fakesWithFallback(seg, topics, p.id, 40),
   ]);
+  if (!fakes.length && !isDemo()) {
+    await logProblem(seg, 'training round served without fakes', topics.join(', '));
+  }
   const f = byAudience(fakes, p.age_band).slice(0, Math.min(fakesWanted, fakes.length));
   const r = shuffle(reals).slice(0, n - f.length);
   return shuffle([...f, ...r]);

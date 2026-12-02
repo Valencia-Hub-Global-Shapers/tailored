@@ -158,4 +158,18 @@ alter table answers drop constraint answers_participant_id_fkey,
     foreign key (participant_id) references participants (id) on delete cascade on update cascade;
 `,
   },
+  {
+    version: 6,
+    name: 'generation problems, so a round without fakes can be explained',
+    sql: `
+create table if not exists gen_problems (
+  id bigserial primary key,
+  at timestamptz not null default now(),
+  segment text not null,
+  stage text not null,
+  detail text not null
+);
+create index if not exists gen_problems_at on gen_problems (at);
+`,
+  },
 ];

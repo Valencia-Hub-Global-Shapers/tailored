@@ -2,7 +2,7 @@ import { json, limited, perIp } from '@/lib/api';
 import { adminEnabled, checkPassword } from '@/lib/admin';
 import { dailyBudget, serverKey } from '@/lib/ai/gemini';
 import { contentMode } from '@/lib/content';
-import { databaseVariable, one } from '@/lib/db';
+import { databaseVariable, one, sql } from '@/lib/db';
 import { todayUtc } from '@/lib/domain';
 import { LIMITS } from '@/lib/ratelimit';
 
@@ -29,9 +29,15 @@ export async function GET(req: Request) {
   if (!checkPassword(req.headers.get('x-admin-password'))) return json(base, db ? 200 : 503);
 
   let aiCallsToday = 0;
+  type Problem = { at: string; segment: string; stage: string; detail: string };
+  let problems: Problem[] = [];
   if (db) {
     const row = await one<{ calls: number }>('select calls from ai_usage where day = $1', [todayUtc()]);
     aiCallsToday = row?.calls ?? 0;
+    problems = await sql<Problem>(
+      `select at, segment, stage, detail from gen_problems
+       where at > now() - interval '2 days' order by id desc limit 15`,
+    ).catch(() => []);
   }
   return json({
     ...base,
@@ -47,5 +53,7 @@ export async function GET(req: Request) {
       GEMINI_DAILY_BUDGET: Boolean(process.env.GEMINI_DAILY_BUDGET),
     },
     ai: { callsToday: aiCallsToday, dailyBudget: dailyBudget() },
+    // Why recent rounds may have had no fakes (last two days, newest first).
+    problems,
   }, db ? 200 : 503);
 }

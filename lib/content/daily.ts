@@ -1,5 +1,5 @@
 import 'server-only';
-import { isDemo, NOBODY, seedDemo, type Segment } from './shared';
+import { isDemo, logProblem, NOBODY, seedDemo, type Segment } from './shared';
 import { ensureReal } from './real';
 import { ensureFakes } from './fakes';
 import { candidates, fakesWithFallback, type Candidate } from './select';
@@ -46,7 +46,7 @@ export async function dailySet(seg: Segment, day: string): Promise<string[]> {
   // until midnight.
   const fakesIn = picked.filter((id) => fakes.some((c) => c.id === id)).length;
   if (!isDemo() && fakesIn < Math.min(2, fakeCount)) {
-    console.error('[content] daily edition has too few fakes, not saved', seg, `fakes=${fakesIn}`);
+    await logProblem(seg, 'daily edition has too few fakes, not saved', `fakes=${fakesIn}`);
     return picked;
   }
   await sql(

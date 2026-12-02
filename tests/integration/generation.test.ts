@@ -122,4 +122,17 @@ describe('a failing daily model', () => {
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [next.items.map((i) => i.id)]);
     expect(kinds.filter((k) => k.kind === 'fake').length).toBeGreaterThanOrEqual(2);
   });
+  it('records why a round ended up without fakes', async () => {
+    await sql(`delete from gen_problems`);
+    stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'empty' } });
+    await startRun(await player({ country: 'IT', locale: 'en' }), 'train');
+    const rows = await sql<{ segment: string; stage: string; detail: string }>(
+      `select segment, stage, detail from gen_problems order by id`,
+    );
+    expect(rows.map((r) => r.stage)).toEqual([
+      'generation skipped', 'training round served without fakes',
+    ]);
+    expect(rows[0].segment).toBe('en-IT');
+    expect(rows[0].detail).toContain('no usable fakes');
+  });
 });
