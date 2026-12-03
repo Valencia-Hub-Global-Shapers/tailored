@@ -325,6 +325,19 @@ export function Dashboard() {
             ) : (
               <p className="block-help">{A.sections.noProblems}</p>
             )}
+            {data.ai.retries.length > 0 && (
+              <>
+                <h3>{A.sections.retries}</h3>
+                <p className="block-help">{A.sections.retriesLead}</p>
+                <DataTable
+                  columns={[{ key: 'key', label: '' }, { key: 'what', label: '' }]}
+                  rows={data.ai.retries.map((r) => ({
+                    key: r.key,
+                    what: <><b>{r.topics}</b><br />{format(A.sections.retryLine, { n: String(r.attempts), at: r.next_at })}</>,
+                  }))}
+                />
+              </>
+            )}
           </section>
         )}
 

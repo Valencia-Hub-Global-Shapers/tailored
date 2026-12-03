@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { one, sql } from '@/lib/db';
 import { dailyBudget } from '@/lib/ai/gemini';
+import { pendingRetries } from '@/lib/content/retry';
 import { NO_PROFILE_VALUE } from '@/lib/domain';
 
 /* ---------- Access ---------- */
@@ -271,7 +272,7 @@ export async function metrics(f: Filters) {
     interests: interests.map((r) => ({ ...r, accuracy: pct(r.accuracy), fooled: pct(r.fooled) })),
     modes: modes.map((r) => ({ ...r, avg_correct: pct(r.avg_correct) })),
     content,
-    ai: { budget: dailyBudget(), usage, problems },
+    ai: { budget: dailyBudget(), usage, problems, retries: await pendingRetries() },
     countryList: countryList.map((r) => r.country),
   };
 }

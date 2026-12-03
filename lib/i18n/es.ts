@@ -616,6 +616,9 @@ export const es: Dict = {
       problems: 'Problemas de generación (últimos 2 días)',
       problemsLead: 'Por qué una partida puede haber salido sin bulos: el feed de noticias, Gemini o los filtros. Horas en UTC.',
       noProblems: 'Sin problemas en los dos últimos días.',
+      retries: 'Pendientes de reintentar',
+      retriesLead: 'Países cuya generación de bulos falló y se volverá a intentar. Mientras tanto, sus jugadores reciben bulos anteriores o prestados. Horas en UTC.',
+      retryLine: 'intento {n} fallido · próximo intento {at}',
     },
     charts: {
       playersPerDay: 'Jugadores por día',

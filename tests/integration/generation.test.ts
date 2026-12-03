@@ -119,6 +119,9 @@ describe('a failing daily model', () => {
     // gets a proper edition.
     await clearBlocks();
     stubServices();
+    // Players do not call Gemini while the retry waits; once it is due, the
+    // next one does.
+    await sql(`update gen_retries set next_at = now() where key = 'es:UY:daily'`);
     const next = await startRun(await player({ country: 'UY' }), 'daily');
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [next.items.map((i) => i.id)]);
     expect(kinds.filter((k) => k.kind === 'fake').length).toBeGreaterThanOrEqual(2);
@@ -177,6 +180,12 @@ describe('a failing daily model', () => {
 });
 
 describe('a new country while Gemini is down', () => {
+  // The most overdue entry runs first, so entries left by one test would be
+  // picked up by the next.
+  beforeEach(async () => {
+    await sql('delete from gen_retries');
+  });
+
   // Every model answers 503; news feeds still work.
   const geminiDown = () => {
     const log = stubServices();
@@ -215,39 +224,70 @@ describe('a new country while Gemini is down', () => {
     expect(saved).toHaveLength(0);
   });
 
+  const retries = (country: string) => sql<{ key: string; attempts: number; topics: string[] }>(
+    `select key, attempts, opts->'topics' as topics from gen_retries where key like $1`, [`en:${country}:%`],
+  );
+  const due = (country: string) => sql(`update gen_retries set next_at = now() where key like $1`, [`en:${country}:%`]);
+
   it('remembers the failure and retries until Gemini answers', async () => {
     geminiDown();
-    const p = await player({ country: 'CY', locale: 'en', interests: ['health'] });
-    await startRun(p, 'train');
-    const queued = await sql<{ attempts: number }>(
-      `select attempts from gen_retries where key like 'en:CY:%'`,
-    );
-    expect(queued).toEqual([{ attempts: 1 }]);
+    await startRun(await player({ country: 'CY', locale: 'en', interests: ['health'] }), 'train');
+    expect(await retries('CY')).toEqual([{ key: 'en:CY:bulk', attempts: 1, topics: ['health'] }]);
 
     // Not due yet: nothing runs.
     expect(await retryDue()).toBe(false);
 
     // Due, Gemini still down: the pause grows.
-    await sql(`update gen_retries set next_at = now() where key like 'en:CY:%'`);
+    await due('CY');
     await clearBlocks();
     expect(await retryDue()).toBe(true);
     const again = await sql<{ attempts: number; wait: number }>(
       `select attempts, round(extract(epoch from next_at - now()) / 60)::int as wait
-       from gen_retries where key like 'en:CY:%'`,
+       from gen_retries where key = 'en:CY:bulk'`,
     );
     expect(again).toEqual([{ attempts: 2, wait: 2 }]);
 
     // Due, Gemini back: fakes for Cyprus, the entry is gone, and it shows.
     vi.unstubAllGlobals();
     stubServices();
-    await sql(`update gen_retries set next_at = now() where key like 'en:CY:%'`);
+    await due('CY');
     await clearBlocks();
     expect(await retryDue()).toBe(true);
     const fakes = await sql(`select 1 from items where kind = 'fake' and locale = 'en' and country = 'CY'`);
     expect(fakes.length).toBeGreaterThan(0);
-    expect(await sql(`select 1 from gen_retries where key like 'en:CY:%'`)).toHaveLength(0);
+    expect(await retries('CY')).toHaveLength(0);
     const recovered = await sql(`select 1 from gen_problems where segment = 'en-CY' and stage = 'recovered on retry'`);
     expect(recovered).toHaveLength(1);
+  });
+
+  it('keeps one entry per country and does not make players wait while it is pending', async () => {
+    const log = geminiDown();
+    await startRun(await player({ country: 'BS', locale: 'en', interests: ['health'] }), 'train');
+    const calls = log.gemini.length;
+    // A second player with other interests: served at once, no Gemini call,
+    // and their topics join the same entry.
+    await clearBlocks();
+    const run = await startRun(await player({ country: 'BS', locale: 'en', interests: ['climate'] }), 'train');
+    expect(run.items.length).toBeGreaterThan(0);
+    expect(log.gemini.length).toBe(calls);
+    const [entry] = await retries('BS');
+    expect(entry.attempts).toBe(1);
+    expect([...entry.topics].sort()).toEqual(['climate', 'health']);
+  });
+
+  it('leaves the last part of the daily budget to players', async () => {
+    geminiDown();
+    await startRun(await player({ country: 'BZ', locale: 'en', interests: ['health'] }), 'train');
+    await due('BZ');
+    process.env.GEMINI_DAILY_BUDGET = '10';
+    await sql(`insert into ai_usage (day, calls) values (current_date, 8)
+               on conflict (day) do update set calls = 8`);
+    try {
+      expect(await retryDue()).toBe(false);
+      expect((await retries('BZ'))[0].attempts).toBe(1);
+    } finally {
+      await sql('delete from ai_usage');
+    }
   });
 
   it('gives up after a day', async () => {
@@ -257,7 +297,7 @@ describe('a new country while Gemini is down', () => {
                where key like 'en:IS:%'`);
     await clearBlocks();
     await retryDue();
-    expect(await sql(`select 1 from gen_retries where key like 'en:IS:%'`)).toHaveLength(0);
+    expect(await retries('IS')).toHaveLength(0);
     const gaveUp = await sql(`select 1 from gen_problems where segment = 'en-IS' and stage = 'gave up retrying'`);
     expect(gaveUp).toHaveLength(1);
   });

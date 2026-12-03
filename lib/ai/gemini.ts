@@ -45,6 +45,11 @@ export function dailyBudget(): number {
   return Number.isFinite(n) && n > 0 ? n : 450;
 }
 
+export async function callsToday(): Promise<number> {
+  const row = await one<{ calls: number }>('select calls from ai_usage where day = $1', [todayUtc()]);
+  return row?.calls ?? 0;
+}
+
 // Seconds until the next midnight in Pacific time, when Google resets
 // daily quotas.
 function secondsToQuotaReset(): number {

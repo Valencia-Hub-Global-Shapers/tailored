@@ -614,6 +614,9 @@ export const en = {
       problems: 'Generation problems (last 2 days)',
       problemsLead: 'Why a round may have come without fakes: the news feed, Gemini or the filters. Times in UTC.',
       noProblems: 'No problems in the last two days.',
+      retries: 'Waiting to retry',
+      retriesLead: 'Countries whose fake generation failed and will be tried again. Meanwhile their players get older or borrowed fakes. Times in UTC.',
+      retryLine: 'attempt {n} failed · next try {at}',
     },
     charts: {
       playersPerDay: 'Players per day',

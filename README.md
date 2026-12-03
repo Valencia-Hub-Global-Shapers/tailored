@@ -147,12 +147,17 @@ Todo está pensado para gastar el mínimo de peticiones a Gemini:
   el mismo idioma (una Edición Diaria así no se guarda, para que el siguiente
   jugador reciba una hecha para su país). Solo si tampoco hay de esos, la
   partida se juega solo con titulares reales.
-- **Reintentos:** si Gemini falla para un país, la petición se apunta en una
-  lista y se reintenta con pausas crecientes (1, 2, 4, 8, 16 y luego cada 30
-  minutos) durante un día como máximo. Como Vercel no tiene un proceso siempre
-  encendido, cada respuesta de cualquier jugador lanza un reintento pendiente
-  después de contestar, sin que nadie espere, y el cron diario repasa la
-  lista. El panel muestra "recovered on retry" cuando lo consigue.
+- **Reintentos:** si Gemini falla para un país, el país se apunta en una lista
+  (una entrada por país, idioma y tipo de partida, con los temas que faltan) y
+  se reintenta con pausas crecientes (1, 2, 4, 8, 16 y luego cada 30 minutos)
+  durante un día como máximo. Mientras espera, los jugadores de ese país no
+  llaman a Gemini: reciben enseguida bulos anteriores o prestados y sus temas
+  se suman al próximo reintento. Los reintentos se lanzan después de cada
+  respuesta de cualquier jugador, cada 10 minutos desde GitHub Actions
+  (`.github/workflows/retry.yml`, necesita `SITE_URL` y `CRON_SECRET` en el
+  repositorio) y en el cron diario. Se detienen al gastar el 80% del
+  presupuesto diario, para dejar el resto a los jugadores. El panel muestra
+  los países pendientes y "recovered on retry" cuando lo consigue.
 - **Titulares reales:** RSS gratuito, cada fuente se consulta como mucho una
   vez cada 3 horas.
 

@@ -4,11 +4,14 @@ import {
   acquire, DAILY_TOPIC_CAP, FRESH_HOURS, isDemo, logProblem, NOBODY, PER_TOPIC, type PoolTopic, type Segment,
 } from './shared';
 import { realExamples } from './real';
-import { claimRetry, finishRetry, retryKey, scheduleRetry, type RetryOptions } from './retry';
+import {
+  claimRetry, finishRetry, joinRetry, RETRY_BUDGET_SHARE, retryState, retrySucceeded, scheduleRetry,
+  type RetryOptions,
+} from './retry';
 import { sql } from '@/lib/db';
 import type { Topic } from '@/lib/domain';
 import { countryName, regionName } from '@/lib/geo';
-import { generateBatch } from '@/lib/ai/gemini';
+import { callsToday, dailyBudget, generateBatch } from '@/lib/ai/gemini';
 import type { TopicRequest } from '@/lib/ai/prompt';
 import { topicLabel } from '@/lib/i18n';
 import { localeConfig } from '@/lib/locales';
@@ -54,13 +57,31 @@ function labelFor(seg: Segment, topic: PoolTopic): string {
   return topicLabel(seg.locale, topic as Topic);
 }
 
-export type FakesOutcome = 'generated' | 'enough' | 'busy' | 'no_news' | 'failed';
+export type FakesOutcome = 'generated' | 'enough' | 'busy' | 'no_news' | 'pending' | 'failed';
+
+// What the retry list stores: only the topics that are short, and a need
+// capped at a normal batch (a Sudden Death refill asks for "as many as
+// possible", a retry only needs to restock the pool).
+function toRetry(opts: RetryOptions, topics: PoolTopic[]): RetryOptions {
+  return {
+    seg: { locale: opts.seg.locale, country: opts.seg.country, region: opts.seg.region ?? null },
+    topics,
+    need: Math.min(opts.need, PER_TOPIC),
+    focusAge: opts.focusAge ?? null,
+    perTopic: opts.perTopic,
+    freshHours: opts.freshHours,
+    purpose: opts.purpose ?? 'bulk',
+  };
+}
 
 /**
  * Makes sure the player has at least `need` unseen fakes per topic. Topics
  * that are short are generated together in ONE request, and only if that
- * topic has not hit its daily cap for the country. A failed request goes on
- * the retry list (./retry), so the country gets fakes once Gemini recovers.
+ * topic has not hit its daily cap for the country.
+ *
+ * A failed request puts the country on the retry list (./retry). While it
+ * waits there, players do not call Gemini: they get the fallbacks at once
+ * ('pending') and their topics join the next retry.
  */
 export async function ensureFakes(opts: RetryOptions & {
   participantId?: string;
@@ -69,6 +90,7 @@ export async function ensureFakes(opts: RetryOptions & {
 }): Promise<FakesOutcome> {
   if (isDemo() || !opts.topics.length) return 'enough';
   const seg = opts.seg;
+  const purpose = opts.purpose ?? 'bulk';
   const pid = opts.participantId ?? NOBODY;
   const [unseen, today] = await Promise.all([
     unseenFakes(seg, opts.topics, pid, opts.freshHours),
@@ -77,6 +99,11 @@ export async function ensureFakes(opts: RetryOptions & {
   const short = opts.topics.filter((t) => (unseen.get(t) ?? 0) < opts.need
     && (today.get(t) ?? 0) < DAILY_TOPIC_CAP);
   if (!short.length) return 'enough';
+
+  if (!opts.attempt && (await retryState(seg, purpose)) === 'waiting') {
+    await joinRetry(toRetry(opts, short));
+    return 'pending';
+  }
 
   const key = `fake:${seg.locale}:${seg.country}:${[...short].sort().join(',')}`;
   if (!(await acquire(key, 90))) {
@@ -113,7 +140,7 @@ export async function ensureFakes(opts: RetryOptions & {
       regionName: seg.region ? regionName(seg.country, seg.region) : undefined,
       topics: requests,
       focusAge: opts.focusAge ?? null,
-    }, opts.purpose ?? 'bulk');
+    }, purpose);
     for (const f of drafts) {
       await sql(
         `insert into items (id, kind, locale, country, topic, age_band, headline, published_at,
@@ -124,25 +151,15 @@ export async function ensureFakes(opts: RetryOptions & {
           1 + Math.floor(Math.random() * 40), f.technique, f.explanation, f.appeal, f.tells, f.model],
       );
     }
-    await finishRetry(retryKey(seg, opts.topics));
+    await retrySucceeded(seg, purpose, short);
     return 'generated';
   } catch (error) {
-    // Budget spent or API down: callers fall back to older fakes, and the
-    // request is retried later for this country.
+    // Budget spent or API down: callers fall back to older or borrowed
+    // fakes, and the country is retried later.
     const message = error instanceof Error ? error.message : String(error);
     const stage = opts.attempt ? `generation skipped (retry ${opts.attempt})` : 'generation skipped';
     await logProblem(seg, stage, message);
-    await scheduleRetry({
-      seg: { locale: seg.locale, country: seg.country, region: seg.region ?? null },
-      topics: opts.topics,
-      // A Sudden Death refill asks for "as many as possible"; a retry only
-      // needs to restock the pool.
-      need: Math.min(opts.need, PER_TOPIC),
-      focusAge: opts.focusAge ?? null,
-      perTopic: opts.perTopic,
-      freshHours: opts.freshHours,
-      purpose: opts.purpose,
-    }, message);
+    await scheduleRetry(toRetry(opts, short), message);
     return 'failed';
   } finally {
     await sql(`delete from gen_locks where key = $1`, [key]);
@@ -150,17 +167,21 @@ export async function ensureFakes(opts: RetryOptions & {
 }
 
 /**
- * Runs the most overdue retry, if any. Called after responses are sent, so
- * no player waits for it. Returns false when nothing was due.
+ * Runs the most overdue retry, if any. Called after responses are sent and
+ * on a schedule, so no player waits for it. Returns false when nothing was
+ * run: nothing due, or retries have spent their share of today's budget.
  */
 export async function retryDue(): Promise<boolean> {
   if (isDemo()) return false;
+  if (await callsToday() >= dailyBudget() * RETRY_BUDGET_SHARE) return false;
   const job = await claimRetry();
   if (!job) return false;
   const outcome = await ensureFakes({ ...job.opts, attempt: job.attempts });
   if (outcome === 'generated') {
-    await logProblem(job.opts.seg, 'recovered on retry', `${job.opts.topics.join(', ')} after ${job.attempts} failed attempt${job.attempts > 1 ? 's' : ''}`);
-  } else if (outcome !== 'failed' && outcome !== 'busy') {
+    const n = job.attempts;
+    await logProblem(job.opts.seg, 'recovered on retry',
+      `${job.opts.topics.join(', ')} after ${n} failed attempt${n > 1 ? 's' : ''}`);
+  } else if (outcome === 'enough' || outcome === 'no_news') {
     // Someone else filled the pool meanwhile, or there is no news to work
     // from: nothing left to retry.
     await finishRetry(job.key);

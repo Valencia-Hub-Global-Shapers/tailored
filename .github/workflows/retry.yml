@@ -1,0 +1,37 @@
+name: Retry fake generation
+
+# Vercel only runs code while it answers a request, so this schedule pokes
+# the site every 10 minutes to retry countries whose fake generation failed
+# (lib/content/retry.ts). It does nothing until the repository has:
+#   - variable or secret SITE_URL, e.g. https://your-site.vercel.app
+#   - secret CRON_SECRET, the same value as in Vercel (if set there)
+# Settings > Secrets and variables > Actions.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: retry
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run due retries
+        env:
+          SITE_URL: ${{ vars.SITE_URL || secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "SITE_URL is not set, nothing to do."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${SITE_URL%/}/api/cron/retry"
