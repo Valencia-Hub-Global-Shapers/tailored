@@ -124,8 +124,14 @@ describe('a failing daily model', () => {
   });
   it('records why a round ended up without fakes', async () => {
     await sql(`delete from gen_problems`);
+    // No Flash fallback, so the only model's empty reply leaves no fakes.
+    process.env.GEMINI_DAILY_MODEL = '';
     stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'empty' } });
-    await startRun(await player({ country: 'IT', locale: 'en' }), 'train');
+    try {
+      await startRun(await player({ country: 'IT', locale: 'en' }), 'train');
+    } finally {
+      delete process.env.GEMINI_DAILY_MODEL;
+    }
     const rows = await sql<{ segment: string; stage: string; detail: string }>(
       `select segment, stage, detail from gen_problems order by id`,
     );
@@ -134,5 +140,23 @@ describe('a failing daily model', () => {
     ]);
     expect(rows[0].segment).toBe('en-IT');
     expect(rows[0].detail).toContain('no usable fakes');
+  });
+
+  it('retries an overloaded model once before moving on', async () => {
+    const log = stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'overloaded_once' } });
+    const run = await startRun(await player({ country: 'NZ', locale: 'en' }), 'train');
+    expect(log.gemini.map((g) => g.model)).toEqual(['gemini-flash-lite-latest:503', 'gemini-flash-lite-latest']);
+    const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
+    expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
+  });
+
+  it('falls back to Flash for training when Flash-Lite stays overloaded', async () => {
+    const log = stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'overloaded' } });
+    const run = await startRun(await player({ country: 'IE', locale: 'en' }), 'train');
+    expect(log.gemini.map((g) => g.model)).toEqual([
+      'gemini-flash-lite-latest:503', 'gemini-flash-lite-latest:503', 'gemini-flash-latest',
+    ]);
+    const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
+    expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
   });
 });

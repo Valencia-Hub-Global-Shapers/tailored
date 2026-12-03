@@ -29,13 +29,15 @@ export function serverKey(): string | null {
  */
 export type Purpose = 'daily' | 'bulk';
 
+// Flash-Lite answers 503 ("high demand") now and then. Bulk work then falls
+// back to Flash, which has a small quota but beats a round with no fakes.
 function models(purpose: Purpose): string[] {
   const bulk = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
   const daily = process.env.GEMINI_DAILY_MODEL ?? 'gemini-flash-latest';
-  const list = purpose === 'daily' && daily ? [daily, bulk] : [bulk];
+  const list = purpose === 'daily' ? [daily, bulk] : [bulk, daily];
   const fallback = process.env.GEMINI_FALLBACK_MODEL;
   if (fallback) list.push(fallback);
-  return [...new Set(list)];
+  return [...new Set(list.filter(Boolean))];
 }
 
 export function dailyBudget(): number {
@@ -166,6 +168,7 @@ function parseFakes(
 const TOTAL_MS = 50_000;
 const FIRST_MODEL_MS = 20_000;
 const MIN_ATTEMPT_MS = 8_000;
+const RETRY_WAIT_MS = 2_000;
 
 // One request produces fakes for every topic in the batch. Each model is
 // tried in turn: any failure (quota, permission, server error, an unusable
@@ -189,7 +192,7 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
     const last = index === order.length - 1;
     const timeoutMs = last ? remaining : Math.min(FIRST_MODEL_MS, remaining - MIN_ATTEMPT_MS);
     if (await modelBlocked(model)) {
-      problems.push(`${model} skipped: over its quota until reset`);
+      problems.push(`${model} skipped: paused after a recent quota error or outage`);
       continue;
     }
     if (!(await reserveCall())) throw new AiUnavailableError('daily budget spent');
@@ -197,6 +200,16 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
     let res: Response;
     try {
       res = await callModel(model, apiKey, prompt, responseSchema(keys), true, timeoutMs);
+      if (res.status === 503 || res.status === 500) {
+        // "High demand" spikes usually pass within seconds: wait and retry
+        // once before giving up on this model.
+        const left = TOTAL_MS - (Date.now() - started) - RETRY_WAIT_MS;
+        if (left >= MIN_ATTEMPT_MS && await reserveCall()) {
+          problems.push(`${model} ${res.status}, retried`);
+          await new Promise((r) => setTimeout(r, RETRY_WAIT_MS));
+          res = await callModel(model, apiKey, prompt, responseSchema(keys), true, Math.min(timeoutMs, left));
+        }
+      }
       if (res.status === 400) {
         // Some models do not accept a zero thinking budget; retry as-is.
         const left = TOTAL_MS - (Date.now() - started);
@@ -213,7 +226,9 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
       problems.push(`${model} ${res.status}: ${detail.slice(0, 300)}`);
       if (res.status === 429) await blockModel(model, detail);
       else if (res.status === 403 || res.status === 404) await blockModel(model, detail, 3600);
-      else if (res.status >= 500) await blockModel(model, detail, 300);
+      // Overload is short-lived: pause briefly so players are not all left
+      // without fakes for minutes.
+      else if (res.status >= 500) await blockModel(model, detail, 60);
       continue;
     }
     const drafts = parseFakes(await res.json().catch(() => null), req, keys, model);

@@ -27,10 +27,15 @@ export interface ServiceLog {
 export function stubServices(opts: {
   failModel?: string;
   // Make one model fail in a different way than a quota error.
-  badModel?: { model: string; kind: 'forbidden' | 'invalid_json' | 'empty' | 'timeout' };
+  badModel?: {
+    model: string;
+    // overloaded: every call answers 503. overloaded_once: only the first.
+    kind: 'forbidden' | 'invalid_json' | 'empty' | 'timeout' | 'overloaded' | 'overloaded_once';
+  };
 } = {}): ServiceLog {
   const log: ServiceLog = { rss: [], gemini: [] };
   let n = 0;
+  let overloadedOnce = false;
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.includes('/rss')) {
@@ -52,7 +57,16 @@ export function stubServices(opts: {
           error: { code: 429, message: 'Quota exceeded, quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier' },
         }), { status: 429 });
       }
-      if (opts.badModel?.model === model) {
+      const overload = opts.badModel?.model === model
+        && (opts.badModel.kind === 'overloaded' || opts.badModel.kind === 'overloaded_once');
+      if (overload && !(opts.badModel?.kind === 'overloaded_once' && overloadedOnce)) {
+        overloadedOnce = true;
+        log.gemini.push({ model: `${model}:503`, topics: [] });
+        return new Response(JSON.stringify({
+          error: { code: 503, message: 'This model is currently experiencing high demand.', status: 'UNAVAILABLE' },
+        }), { status: 503 });
+      }
+      if (opts.badModel?.model === model && !overload) {
         log.gemini.push({ model: `${model}:${opts.badModel.kind}`, topics: [] });
         if (opts.badModel.kind === 'timeout') {
           throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');

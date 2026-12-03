@@ -135,8 +135,10 @@ Todo está pensado para gastar el mínimo de peticiones a Gemini:
   ver, el siguiente lote se genera en segundo plano, sin esperas.
 - **Modelos:** Flash-Lite hace casi todo el trabajo porque tiene la cuota
   gratuita más amplia. Flash se reserva para la Edición Diaria mientras le
-  quede cuota. Un modelo que devuelve "cuota diaria agotada" no se vuelve a
-  llamar hasta que Google la reinicia (medianoche, hora del Pacífico).
+  quede cuota. Si Flash-Lite está saturado (error 503), se reintenta una vez
+  a los 2 segundos y, si sigue fallando, se usa Flash. Un modelo saturado se
+  deja en pausa 1 minuto. Un modelo que devuelve "cuota diaria agotada" no se
+  vuelve a llamar hasta que Google la reinicia (medianoche, hora del Pacífico).
 - **Topes:** máximo 16 bulos por país, idioma y tema al día, y un presupuesto
   propio (`GEMINI_DAILY_BUDGET`, 450 por defecto) por debajo de la cuota
   gratuita. Si no queda presupuesto, se reutilizan bulos de los últimos 4
