@@ -96,12 +96,18 @@ export async function acquire(key: string, seconds: number): Promise<boolean> {
  * only of real headlines gave no clue why. They are also kept here (last 200)
  * and listed by /api/health for the team (npm run check:deploy).
  */
+// "en-DE-NW": region codes already start with the country.
+function segmentLabel(seg: Segment): string {
+  const region = seg.region?.startsWith(`${seg.country}-`) ? seg.region.slice(seg.country.length + 1) : seg.region;
+  return `${seg.locale}-${seg.country}${region ? `-${region}` : ''}`;
+}
+
 export async function logProblem(seg: Segment, stage: string, detail: string): Promise<void> {
   console.error(`[content] ${stage}`, seg, detail);
   try {
     await sql(
       `insert into gen_problems (segment, stage, detail) values ($1, $2, $3)`,
-      [`${seg.locale}-${seg.country}${seg.region ? `-${seg.region}` : ''}`, stage, detail.slice(0, 1000)],
+      [segmentLabel(seg), stage, detail.slice(0, 1000)],
     );
     await sql(`delete from gen_problems where id <= (select max(id) - 200 from gen_problems)`);
   } catch {
