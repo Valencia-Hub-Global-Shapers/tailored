@@ -159,4 +159,14 @@ describe('a failing daily model', () => {
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
     expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
   });
+
+  it('retries an overload on a model that needs thinking too', async () => {
+    const log = stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'thinking_overloaded_once' } });
+    const run = await startRun(await player({ country: 'AU', locale: 'en' }), 'train');
+    expect(log.gemini.map((g) => g.model)).toEqual([
+      'gemini-flash-lite-latest:400', 'gemini-flash-lite-latest:503', 'gemini-flash-lite-latest',
+    ]);
+    const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
+    expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
+  });
 });

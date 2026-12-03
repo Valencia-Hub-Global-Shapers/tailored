@@ -30,7 +30,10 @@ export function stubServices(opts: {
   badModel?: {
     model: string;
     // overloaded: every call answers 503. overloaded_once: only the first.
-    kind: 'forbidden' | 'invalid_json' | 'empty' | 'timeout' | 'overloaded' | 'overloaded_once';
+    // thinking_overloaded_once: rejects a zero thinking budget with 400, and
+    // answers 503 to the first call that does think.
+    kind: 'forbidden' | 'invalid_json' | 'empty' | 'timeout' | 'overloaded' | 'overloaded_once'
+      | 'thinking_overloaded_once';
   };
 } = {}): ServiceLog {
   const log: ServiceLog = { rss: [], gemini: [] };
@@ -57,9 +60,14 @@ export function stubServices(opts: {
           error: { code: 429, message: 'Quota exceeded, quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier' },
         }), { status: 429 });
       }
+      if (opts.badModel?.model === model && opts.badModel.kind === 'thinking_overloaded_once'
+        && JSON.parse(String(init?.body)).generationConfig.thinkingConfig) {
+        log.gemini.push({ model: `${model}:400`, topics: [] });
+        return new Response(JSON.stringify({ error: { code: 400, message: 'thinking budget 0 not supported' } }), { status: 400 });
+      }
       const overload = opts.badModel?.model === model
-        && (opts.badModel.kind === 'overloaded' || opts.badModel.kind === 'overloaded_once');
-      if (overload && !(opts.badModel?.kind === 'overloaded_once' && overloadedOnce)) {
+        && ['overloaded', 'overloaded_once', 'thinking_overloaded_once'].includes(opts.badModel.kind);
+      if (overload && !(opts.badModel?.kind !== 'overloaded' && overloadedOnce)) {
         overloadedOnce = true;
         log.gemini.push({ model: `${model}:503`, topics: [] });
         return new Response(JSON.stringify({

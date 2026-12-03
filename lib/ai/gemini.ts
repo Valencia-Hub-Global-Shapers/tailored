@@ -199,21 +199,24 @@ export async function generateBatch(req: BatchRequest, purpose: Purpose = 'bulk'
 
     let res: Response;
     try {
-      res = await callModel(model, apiKey, prompt, responseSchema(keys), true, timeoutMs);
+      let noThinking = true;
+      res = await callModel(model, apiKey, prompt, responseSchema(keys), noThinking, timeoutMs);
+      if (res.status === 400) {
+        // Some models do not accept a zero thinking budget; retry as-is.
+        noThinking = false;
+        const left = TOTAL_MS - (Date.now() - started);
+        res = await callModel(model, apiKey, prompt, responseSchema(keys), noThinking, Math.max(MIN_ATTEMPT_MS, Math.min(timeoutMs, left)));
+      }
       if (res.status === 503 || res.status === 500) {
         // "High demand" spikes usually pass within seconds: wait and retry
-        // once before giving up on this model.
+        // once before giving up on this model. Checked after the 400 retry
+        // so a model that needs thinking gets its second chance too.
         const left = TOTAL_MS - (Date.now() - started) - RETRY_WAIT_MS;
         if (left >= MIN_ATTEMPT_MS && await reserveCall()) {
           problems.push(`${model} ${res.status}, retried`);
           await new Promise((r) => setTimeout(r, RETRY_WAIT_MS));
-          res = await callModel(model, apiKey, prompt, responseSchema(keys), true, Math.min(timeoutMs, left));
+          res = await callModel(model, apiKey, prompt, responseSchema(keys), noThinking, Math.min(timeoutMs, left));
         }
-      }
-      if (res.status === 400) {
-        // Some models do not accept a zero thinking budget; retry as-is.
-        const left = TOTAL_MS - (Date.now() - started);
-        res = await callModel(model, apiKey, prompt, responseSchema(keys), false, Math.max(MIN_ATTEMPT_MS, Math.min(timeoutMs, left)));
       }
     } catch (error) {
       // Timeout or network failure: stop using this model for ten minutes.
