@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('landing explains the game and links to the guide', async ({ page }) => {
   await page.goto('/es');
   await expect(page.locator('h1')).toContainText('La desinformación');
-  await expect(page.getByText('para cada edad, ciudad e interés')).toBeVisible();
+  await expect(page.getByText('a medida de cada edad, ciudad e interés')).toBeVisible();
   await page.goto('/es/guide');
   await expect(page.locator('#fabricated_data .guide-text h2')).toHaveText('Cifras inventadas');
 });
