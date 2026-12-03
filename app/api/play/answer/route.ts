@@ -1,4 +1,6 @@
+import { after } from 'next/server';
 import { fail, json, limited, perPlayer, readBody, viewerFrom } from '@/lib/api';
+import { retryDue } from '@/lib/content';
 import { LIMITS } from '@/lib/ratelimit';
 import { isConfidence } from '@/lib/domain';
 import { answer, GameError } from '@/lib/game';
@@ -26,6 +28,9 @@ export async function POST(req: Request) {
       confidence: body.confidence,
       ms,
     });
+    // Any player's activity drives the retry list for every country, after
+    // the response is sent so nobody waits for it.
+    after(() => retryDue().catch((error) => console.error('[retry]', error)));
     return json(result);
   } catch (error) {
     if (error instanceof GameError) {

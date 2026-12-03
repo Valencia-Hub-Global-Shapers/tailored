@@ -26,6 +26,9 @@ export interface Candidate {
   age_band: string | null;
   published_at: string;
   accuracy: number | null;
+  // Written for another country in the same language: a last resort when
+  // this country has no fakes at all (see fakesWithFallback).
+  borrowed?: boolean;
 }
 
 export async function candidates(opts: {
@@ -36,6 +39,8 @@ export async function candidates(opts: {
   hours?: number;
   limit: number;
   exclude?: string[];
+  // Any country except the segment's own (same language).
+  otherCountries?: boolean;
 }): Promise<Candidate[]> {
   const demo = isDemo();
   const params: unknown[] = [opts.seg.locale, opts.kind, opts.participantId];
@@ -44,7 +49,11 @@ export async function candidates(opts: {
   if (demo) {
     where += ` and i.country in ('ZZ', $${params.push(opts.seg.country)})`;
   } else {
-    where += ` and i.country = $${params.push(opts.seg.country)} and i.model <> 'demo'`;
+    const country = params.push(opts.seg.country);
+    where += opts.otherCountries
+      ? ` and i.country <> $${country} and i.country <> 'ZZ'`
+      : ` and i.country = $${country}`;
+    where += ` and i.model <> 'demo'`;
     where += ` and i.created_at > now() - make_interval(hours => $${params.push(opts.hours ?? FRESH_HOURS)})`;
   }
   if (opts.topics) {
@@ -89,7 +98,10 @@ function byAudience(items: Candidate[], age: AgeBand): Candidate[] {
   return [...shuffle(mine), ...shuffle(rest)];
 }
 
-// Fresh fakes first; if the pool is dry (budget spent), older ones.
+// Fresh fakes first; if the pool is dry (budget spent, Gemini down), older
+// ones. If this country and language has none at all (a new segment while
+// Gemini is overloaded), fakes written for other countries in the same
+// language, so a round never comes with only real headlines.
 export async function fakesWithFallback(
   seg: Segment, topics: PoolTopic[] | null, pid: string, limit: number, exclude?: string[],
 ): Promise<Candidate[]> {
@@ -99,7 +111,17 @@ export async function fakesWithFallback(
     seg, topics: null, kind: 'fake', participantId: pid, hours: maxFakeAgeHours(), limit, exclude,
   });
   const seen = new Set(fresh.map((c) => c.id));
-  return [...fresh, ...old.filter((c) => !seen.has(c.id))];
+  const own = [...fresh, ...old.filter((c) => !seen.has(c.id))];
+  if (own.length) return own;
+  const borrowed = await candidates({
+    seg, topics: null, kind: 'fake', participantId: pid, hours: maxFakeAgeHours(), limit, exclude,
+    otherCountries: true,
+  });
+  if (borrowed.length) {
+    await logProblem(seg, 'no fakes for this country yet, borrowed from other countries',
+      `${borrowed.length} available`);
+  }
+  return borrowed.map((c) => ({ ...c, borrowed: true }));
 }
 
 export function toPublic(c: { id: string; headline: string; topic: string; published_at: string | Date }): PublicItem {

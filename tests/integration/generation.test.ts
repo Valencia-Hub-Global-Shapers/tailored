@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sql } from '@/lib/db';
 import { startRun } from '@/lib/game';
+import { retryDue } from '@/lib/content';
 import { player, stubServices } from './helpers';
 
 // Live mode with Google News and Gemini stubbed: checks how many AI
@@ -135,9 +136,13 @@ describe('a failing daily model', () => {
     const rows = await sql<{ segment: string; stage: string; detail: string }>(
       `select segment, stage, detail from gen_problems order by id`,
     );
-    expect(rows.map((r) => r.stage)).toEqual([
-      'generation skipped', 'training round served without fakes',
-    ]);
+    expect(rows[0].stage).toBe('generation skipped');
+    // Depending on whether other English-speaking countries already have
+    // fakes to borrow (earlier tests may have made some).
+    expect([
+      'training round served without fakes',
+      'no fakes for this country yet, borrowed from other countries',
+    ]).toContain(rows[1].stage);
     expect(rows[0].segment).toBe('en-IT');
     expect(rows[0].detail).toContain('no usable fakes');
   });
@@ -168,5 +173,92 @@ describe('a failing daily model', () => {
     ]);
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
     expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
+  });
+});
+
+describe('a new country while Gemini is down', () => {
+  // Every model answers 503; news feeds still work.
+  const geminiDown = () => {
+    const log = stubServices();
+    const ok = vi.mocked(fetch).getMockImplementation()!;
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes('generateContent')) {
+        return new Response(JSON.stringify({ error: { code: 503, message: 'high demand' } }), { status: 503 });
+      }
+      return ok(input, init);
+    }));
+    return log;
+  };
+  const fakeCountries = (ids: string[]) => sql<{ country: string }>(
+    `select country from items where kind = 'fake' and id = any($1)`, [ids],
+  );
+
+  it('borrows fakes written for another country in the same language', async () => {
+    stubServices();
+    await startRun(await player({ country: 'GB', locale: 'en', interests: ['science'] }), 'train');
+    vi.unstubAllGlobals();
+    await clearBlocks();
+
+    geminiDown();
+    const run = await startRun(await player({ country: 'LU', locale: 'en', interests: ['science'] }), 'train');
+    const borrowed = await fakeCountries(run.items.map((i) => i.id));
+    expect(borrowed.length).toBeGreaterThan(0);
+    expect(borrowed.every((r) => r.country !== 'LU')).toBe(true);
+  });
+
+  it('serves a daily edition with borrowed fakes but does not save it', async () => {
+    geminiDown();
+    const run = await startRun(await player({ country: 'MT', locale: 'en' }), 'daily');
+    expect(run.items).toHaveLength(5);
+    expect((await fakeCountries(run.items.map((i) => i.id))).length).toBeGreaterThan(0);
+    const saved = await sql(`select 1 from daily_sets where locale = 'en' and country = 'MT'`);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('remembers the failure and retries until Gemini answers', async () => {
+    geminiDown();
+    const p = await player({ country: 'CY', locale: 'en', interests: ['health'] });
+    await startRun(p, 'train');
+    const queued = await sql<{ attempts: number }>(
+      `select attempts from gen_retries where key like 'en:CY:%'`,
+    );
+    expect(queued).toEqual([{ attempts: 1 }]);
+
+    // Not due yet: nothing runs.
+    expect(await retryDue()).toBe(false);
+
+    // Due, Gemini still down: the pause grows.
+    await sql(`update gen_retries set next_at = now() where key like 'en:CY:%'`);
+    await clearBlocks();
+    expect(await retryDue()).toBe(true);
+    const again = await sql<{ attempts: number; wait: number }>(
+      `select attempts, round(extract(epoch from next_at - now()) / 60)::int as wait
+       from gen_retries where key like 'en:CY:%'`,
+    );
+    expect(again).toEqual([{ attempts: 2, wait: 2 }]);
+
+    // Due, Gemini back: fakes for Cyprus, the entry is gone, and it shows.
+    vi.unstubAllGlobals();
+    stubServices();
+    await sql(`update gen_retries set next_at = now() where key like 'en:CY:%'`);
+    await clearBlocks();
+    expect(await retryDue()).toBe(true);
+    const fakes = await sql(`select 1 from items where kind = 'fake' and locale = 'en' and country = 'CY'`);
+    expect(fakes.length).toBeGreaterThan(0);
+    expect(await sql(`select 1 from gen_retries where key like 'en:CY:%'`)).toHaveLength(0);
+    const recovered = await sql(`select 1 from gen_problems where segment = 'en-CY' and stage = 'recovered on retry'`);
+    expect(recovered).toHaveLength(1);
+  });
+
+  it('gives up after a day', async () => {
+    geminiDown();
+    await startRun(await player({ country: 'IS', locale: 'en', interests: ['health'] }), 'train');
+    await sql(`update gen_retries set next_at = now(), first_failed_at = now() - interval '25 hours'
+               where key like 'en:IS:%'`);
+    await clearBlocks();
+    await retryDue();
+    expect(await sql(`select 1 from gen_retries where key like 'en:IS:%'`)).toHaveLength(0);
+    const gaveUp = await sql(`select 1 from gen_problems where segment = 'en-IS' and stage = 'gave up retrying'`);
+    expect(gaveUp).toHaveLength(1);
   });
 });

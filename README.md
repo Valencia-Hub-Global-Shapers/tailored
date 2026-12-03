@@ -142,8 +142,17 @@ Todo está pensado para gastar el mínimo de peticiones a Gemini:
 - **Topes:** máximo 16 bulos por país, idioma y tema al día, y un presupuesto
   propio (`GEMINI_DAILY_BUDGET`, 450 por defecto) por debajo de la cuota
   gratuita. Si no queda presupuesto, se reutilizan bulos de los últimos 4
-  meses (`FAKE_MAX_AGE_DAYS`), primero los más recientes, y en último caso la
+  meses (`FAKE_MAX_AGE_DAYS`), primero los más recientes. Si ese país e
+  idioma todavía no tiene ninguno, se toman prestados bulos de otros países en
+  el mismo idioma (una Edición Diaria así no se guarda, para que el siguiente
+  jugador reciba una hecha para su país). Solo si tampoco hay de esos, la
   partida se juega solo con titulares reales.
+- **Reintentos:** si Gemini falla para un país, la petición se apunta en una
+  lista y se reintenta con pausas crecientes (1, 2, 4, 8, 16 y luego cada 30
+  minutos) durante un día como máximo. Como Vercel no tiene un proceso siempre
+  encendido, cada respuesta de cualquier jugador lanza un reintento pendiente
+  después de contestar, sin que nadie espere, y el cron diario repasa la
+  lista. El panel muestra "recovered on retry" cuando lo consigue.
 - **Titulares reales:** RSS gratuito, cada fuente se consulta como mucho una
   vez cada 3 horas.
 

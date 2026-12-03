@@ -4,8 +4,9 @@ import {
   acquire, DAILY_TOPIC_CAP, FRESH_HOURS, isDemo, logProblem, NOBODY, PER_TOPIC, type PoolTopic, type Segment,
 } from './shared';
 import { realExamples } from './real';
+import { claimRetry, finishRetry, retryKey, scheduleRetry, type RetryOptions } from './retry';
 import { sql } from '@/lib/db';
-import type { AgeBand, Topic } from '@/lib/domain';
+import type { Topic } from '@/lib/domain';
 import { countryName, regionName } from '@/lib/geo';
 import { generateBatch } from '@/lib/ai/gemini';
 import type { TopicRequest } from '@/lib/ai/prompt';
@@ -53,22 +54,20 @@ function labelFor(seg: Segment, topic: PoolTopic): string {
   return topicLabel(seg.locale, topic as Topic);
 }
 
+export type FakesOutcome = 'generated' | 'enough' | 'busy' | 'no_news' | 'failed';
+
 /**
  * Makes sure the player has at least `need` unseen fakes per topic. Topics
  * that are short are generated together in ONE request, and only if that
- * topic has not hit its daily cap for the country.
+ * topic has not hit its daily cap for the country. A failed request goes on
+ * the retry list (./retry), so the country gets fakes once Gemini recovers.
  */
-export async function ensureFakes(opts: {
-  seg: Segment;
-  topics: PoolTopic[];
-  need: number;
+export async function ensureFakes(opts: RetryOptions & {
   participantId?: string;
-  focusAge?: AgeBand | null;
-  perTopic?: number;
-  freshHours?: number;
-  purpose?: 'daily' | 'bulk';
-}): Promise<void> {
-  if (isDemo() || !opts.topics.length) return;
+  // Set when this call is itself a retry, so the attempt number is logged.
+  attempt?: number;
+}): Promise<FakesOutcome> {
+  if (isDemo() || !opts.topics.length) return 'enough';
   const seg = opts.seg;
   const pid = opts.participantId ?? NOBODY;
   const [unseen, today] = await Promise.all([
@@ -77,7 +76,7 @@ export async function ensureFakes(opts: {
   ]);
   const short = opts.topics.filter((t) => (unseen.get(t) ?? 0) < opts.need
     && (today.get(t) ?? 0) < DAILY_TOPIC_CAP);
-  if (!short.length) return;
+  if (!short.length) return 'enough';
 
   const key = `fake:${seg.locale}:${seg.country}:${[...short].sort().join(',')}`;
   if (!(await acquire(key, 90))) {
@@ -85,9 +84,9 @@ export async function ensureFakes(opts: {
     for (let i = 0; i < 12; i++) {
       await new Promise((r) => setTimeout(r, 1500));
       const now = await unseenFakes(seg, short, pid, opts.freshHours);
-      if (short.every((t) => (now.get(t) ?? 0) >= opts.need)) return;
+      if (short.every((t) => (now.get(t) ?? 0) >= opts.need)) return 'enough';
     }
-    return;
+    return 'busy';
   }
 
   try {
@@ -106,7 +105,7 @@ export async function ensureFakes(opts: {
     if (thin.length) {
       await logProblem(seg, 'too few current real headlines to write fakes', thin.join(', '));
     }
-    if (!requests.length) return;
+    if (!requests.length) return 'no_news';
     const drafts = await generateBatch({
       locale: seg.locale,
       country: seg.country,
@@ -125,10 +124,46 @@ export async function ensureFakes(opts: {
           1 + Math.floor(Math.random() * 40), f.technique, f.explanation, f.appeal, f.tells, f.model],
       );
     }
+    await finishRetry(retryKey(seg, opts.topics));
+    return 'generated';
   } catch (error) {
-    // Budget spent or API down: callers fall back to older fakes.
-    await logProblem(seg, 'generation skipped', error instanceof Error ? error.message : String(error));
+    // Budget spent or API down: callers fall back to older fakes, and the
+    // request is retried later for this country.
+    const message = error instanceof Error ? error.message : String(error);
+    const stage = opts.attempt ? `generation skipped (retry ${opts.attempt})` : 'generation skipped';
+    await logProblem(seg, stage, message);
+    await scheduleRetry({
+      seg: { locale: seg.locale, country: seg.country, region: seg.region ?? null },
+      topics: opts.topics,
+      // A Sudden Death refill asks for "as many as possible"; a retry only
+      // needs to restock the pool.
+      need: Math.min(opts.need, PER_TOPIC),
+      focusAge: opts.focusAge ?? null,
+      perTopic: opts.perTopic,
+      freshHours: opts.freshHours,
+      purpose: opts.purpose,
+    }, message);
+    return 'failed';
   } finally {
     await sql(`delete from gen_locks where key = $1`, [key]);
   }
+}
+
+/**
+ * Runs the most overdue retry, if any. Called after responses are sent, so
+ * no player waits for it. Returns false when nothing was due.
+ */
+export async function retryDue(): Promise<boolean> {
+  if (isDemo()) return false;
+  const job = await claimRetry();
+  if (!job) return false;
+  const outcome = await ensureFakes({ ...job.opts, attempt: job.attempts });
+  if (outcome === 'generated') {
+    await logProblem(job.opts.seg, 'recovered on retry', `${job.opts.topics.join(', ')} after ${job.attempts} failed attempt${job.attempts > 1 ? 's' : ''}`);
+  } else if (outcome !== 'failed' && outcome !== 'busy') {
+    // Someone else filled the pool meanwhile, or there is no news to work
+    // from: nothing left to retry.
+    await finishRetry(job.key);
+  }
+  return true;
 }

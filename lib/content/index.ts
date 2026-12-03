@@ -5,7 +5,7 @@ export {
   type PlayerContext, type PoolTopic, type Segment,
 } from './shared';
 export { ensureReal } from './real';
-export { ensureFakes } from './fakes';
+export { ensureFakes, retryDue } from './fakes';
 export { pickTraining, toPublic, type PublicItem } from './select';
 export { pickStreakItem, prepareStreak, refillStreak, streakStock } from './streak';
 export { dailySet } from './daily';

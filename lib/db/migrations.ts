@@ -172,4 +172,19 @@ create table if not exists gen_problems (
 create index if not exists gen_problems_at on gen_problems (at);
 `,
   },
+  {
+    version: 7,
+    name: 'retry list for failed fake generation',
+    sql: `
+create table if not exists gen_retries (
+  key text primary key,
+  opts jsonb not null,
+  attempts integer not null default 1,
+  next_at timestamptz not null,
+  first_failed_at timestamptz not null default now(),
+  last_error text
+);
+create index if not exists gen_retries_next on gen_retries (next_at);
+`,
+  },
 ];
