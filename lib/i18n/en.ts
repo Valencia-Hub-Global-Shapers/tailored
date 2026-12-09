@@ -212,8 +212,8 @@ export const en = {
     aiLead: 'TAIlored\'s fakes are written by CompactifAI models, the technology of Multiverse Computing, which gives us access to its API for this project.',
     aiPoints: [
       { title: 'Made in Europe', text: 'Multiverse Computing was born in Donostia-San Sebastián. The fakes you train with are written by European AI.' },
-      { title: 'Smaller, just as capable', text: 'CompactifAI compresses large language models so they perform almost the same with a fraction of the compute and energy.' },
-      { title: 'On the right side', text: 'The same technology that makes disinformation cheap is put to work here to help you recognise it.' },
+      { title: 'Smaller, just as capable', text: 'CompactifAI compresses large language models so they perform almost as well as the originals with a fraction of the compute.' },
+      { title: 'On the right side', text: 'The same technology that makes disinformation cheap is put to work here to help you recognise it. And because the models are more efficient, every fake uses less energy: better for the planet too.' },
     ],
     aiCardLabel: 'Powered by',
     aiCardBy: 'by Multiverse Computing',

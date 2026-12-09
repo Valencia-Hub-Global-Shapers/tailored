@@ -214,8 +214,8 @@ export const es: Dict = {
     aiLead: 'Los bulos de TAIlored los escriben modelos de CompactifAI, la tecnología de Multiverse Computing, que nos cede el acceso a su API para este proyecto.',
     aiPoints: [
       { title: 'Hecha en Europa', text: 'Multiverse Computing nació en Donostia-San Sebastián. Los bulos con los que entrenas los escribe IA europea.' },
-      { title: 'Más pequeña, igual de capaz', text: 'CompactifAI comprime grandes modelos de lenguaje para que rindan casi igual con una fracción del cómputo y de la energía.' },
-      { title: 'Del lado bueno', text: 'La misma tecnología que abarata la desinformación se pone aquí a trabajar para que aprendas a reconocerla.' },
+      { title: 'Más pequeña, igual de capaz', text: 'CompactifAI comprime grandes modelos de lenguaje para que rindan casi igual que los originales con una fracción del cómputo.' },
+      { title: 'Del lado bueno', text: 'La misma tecnología que abarata la desinformación se pone aquí a trabajar para que aprendas a reconocerla. Y como sus modelos son más eficientes, cada bulo gasta menos energía: mejor también para el planeta.' },
     ],
     aiCardLabel: 'Con la tecnología de',
     aiCardBy: 'de Multiverse Computing',
