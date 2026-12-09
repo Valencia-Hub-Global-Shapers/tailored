@@ -179,10 +179,40 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
           </div>
         </section>
 
+        <section className="section" id="ai">
+          <div className="wrap partner">
+            <div>
+              <div className="section-head">
+                <Eyebrow no="04">{L.aiEyebrow}</Eyebrow>
+                <h2>{L.aiTitle}</h2>
+                <p>{L.aiLead}</p>
+              </div>
+              <ul className="partner-points">
+                {L.aiPoints.map((pt) => (
+                  <li key={pt.title}>
+                    <h3>{pt.title}</h3>
+                    <p>{pt.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <a className="partner-card" href="https://compactif.ai" target="_blank" rel="noreferrer">
+              <span className="partner-label">{L.aiCardLabel}</span>
+              <span className="partner-name">CompactifAI</span>
+              <span className="partner-by">{L.aiCardBy}</span>
+              <span className="partner-text">{L.aiCardText}</span>
+              <span className="partner-cta">
+                {L.aiCardLink}
+                <Icon name="arrow" size={16} className="arrow" />
+              </span>
+            </a>
+          </div>
+        </section>
+
         <section className="section science-band" id="science">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="04" dark>{L.scienceEyebrow}</Eyebrow>
+              <Eyebrow no="05" dark>{L.scienceEyebrow}</Eyebrow>
               <h2>{L.scienceTitle}</h2>
               <p>{L.scienceLead}</p>
             </div>
@@ -209,7 +239,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="section" id="rules">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="05">{L.rulesEyebrow}</Eyebrow>
+              <Eyebrow no="06">{L.rulesEyebrow}</Eyebrow>
               <h2>{L.rulesTitle}</h2>
             </div>
             <div className="rules">
@@ -227,7 +257,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="section" id="origin">
           <div className="wrap origin">
             <div className="section-head">
-              <Eyebrow no="06">{L.originEyebrow}</Eyebrow>
+              <Eyebrow no="07">{L.originEyebrow}</Eyebrow>
               <h2>{L.originTitle}</h2>
               <p><WithHubLink text={L.originText} locale={locale} /></p>
               <p style={{ marginTop: 22 }}>
@@ -243,14 +273,6 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
               <div className="label">AIwareness → TAIlored</div>
               <div className="name"><WithHubLink text={t.footer.project} locale={locale} /></div>
               <p style={{ fontSize: 14, color: 'var(--muted)' }}>{L.gsNote}</p>
-              <div className="rule" />
-              <div className="powered">
-                <div className="label">
-                  {L.poweredLabel}{' '}
-                  <a href="https://compactif.ai" target="_blank" rel="noreferrer">CompactifAI</a>
-                </div>
-                <p>{L.poweredText}</p>
-              </div>
             </div>
           </div>
         </section>
@@ -258,7 +280,7 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
         <section className="section" id="faq">
           <div className="wrap">
             <div className="section-head">
-              <Eyebrow no="07">{L.faqEyebrow}</Eyebrow>
+              <Eyebrow no="08">{L.faqEyebrow}</Eyebrow>
               <h2>{L.faqTitle}</h2>
             </div>
             <div className="faq">

@@ -28,6 +28,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
       </div>
       <div className="wrap footer-bottom">
         <span>{t.footer.gs}</span>
+        <a href="https://compactif.ai" target="_blank" rel="noreferrer">{t.footer.ai}</a>
         <span>{t.footer.rights}</span>
       </div>
     </footer>
