@@ -6,7 +6,7 @@ import { logProblem, type PoolTopic, type Segment } from './shared';
 /*
  * Retry list for failed fake generation.
  *
- * When Gemini fails for a country (overloaded, timeout, quota), the country
+ * When the AI fails for a country (overloaded, timeout, quota), the country
  * goes on this list and is retried with a growing pause: 1, 2, 4, 8, 16 and
  * then every 30 minutes, for up to a day.
  *
@@ -15,11 +15,11 @@ import { logProblem, type PoolTopic, type Segment } from './shared';
  *   MAX_TOPICS), so an outage costs one request per country per attempt,
  *   not one per player.
  * - While an entry waits for its next attempt, players in that country do
- *   not call Gemini at all: their round is served from the fallbacks at
+ *   not call the AI at all: their round is served from the fallbacks at
  *   once, and their topics join the entry (see ensureFakes).
  * - Retries run after responses are sent (every answer runs at most one),
  *   from a GitHub Actions schedule (/api/cron/retry) and from the daily
- *   cron. They stop once RETRY_BUDGET_SHARE of the daily Gemini budget is
+ *   cron. They stop once RETRY_BUDGET_SHARE of the daily AI budget is
  *   spent, so the rest is kept for players (see retryDue in ./fakes).
  */
 
@@ -109,7 +109,7 @@ export async function joinRetry(opts: RetryOptions): Promise<void> {
     [key, JSON.stringify({ ...old.opts, topics })]);
 }
 
-// Gemini answered for these topics: drop them, and try the rest right away.
+// The AI answered for these topics: drop them, and try the rest right away.
 export async function retrySucceeded(seg: Segment, purpose: Purpose, topics: PoolTopic[]): Promise<void> {
   const key = retryKey(seg, purpose);
   const old = await entry(key);

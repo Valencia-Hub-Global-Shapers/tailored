@@ -864,6 +864,13 @@ img, svg { display: block; max-width: 100%; }
   font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
 }
 .origin-card .name { font-family: var(--font-display); font-size: 24px; color: var(--ink); line-height: 1.15; }
+.origin-card .powered { display: grid; gap: 6px; }
+.origin-card .powered a {
+  color: var(--ink); font-weight: 600; text-decoration: none;
+  text-transform: none; letter-spacing: 0.02em; font-size: 14px;
+}
+.origin-card .powered a:hover { text-decoration: underline; }
+.origin-card .powered p { font-size: 14px; color: var(--muted); }
 @media (min-width: 900px) {
   .origin { grid-template-columns: 1.3fr 1fr; gap: 72px; }
 }

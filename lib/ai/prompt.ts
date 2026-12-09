@@ -67,30 +67,38 @@ Rules:
 
 For each headline give, in the same language as the headline:
 - topic: one of ${req.topics.map((t) => `"${t.key}"`).join(', ')}.
-- audience: the age group it targets.
+- audience: the age group it targets, one of ${AGE_BANDS.map((a) => `"${a}"`).join(', ')}.
+- headline: the fabricated headline.
+- technique: the technique it uses, one of the technique keys above.
 - explanation: two short sentences on why it is false or misleading and how its technique works on readers.
 - appeal: one sentence in second person explaining why this was built to hook someone in that age group living there (mention the trait it exploits).
 - tells: two or three short, concrete cues a careful reader could use to doubt it.
-- mentions_real_person: true if the headline names any real, identifiable person.`;
+- mentions_real_person: true if the headline names any real, identifiable person.
+
+Reply with a single JSON object and nothing else: {"fakes": [{"topic": ..., "audience": ..., "headline": ..., "technique": ..., "explanation": ..., "appeal": ..., "tells": [...], "mentions_real_person": ...}]}`;
 }
 
+// JSON Schema for OpenAI-style structured output. Strict mode requires every
+// property to be listed as required and no extra properties.
 export function responseSchema(topicKeys: string[]) {
   return {
-    type: 'OBJECT',
+    type: 'object',
+    additionalProperties: false,
     properties: {
       fakes: {
-        type: 'ARRAY',
+        type: 'array',
         items: {
-          type: 'OBJECT',
+          type: 'object',
+          additionalProperties: false,
           properties: {
-            topic: { type: 'STRING', enum: topicKeys },
-            audience: { type: 'STRING', enum: [...AGE_BANDS] },
-            headline: { type: 'STRING' },
-            technique: { type: 'STRING', enum: [...TECHNIQUES] },
-            explanation: { type: 'STRING' },
-            appeal: { type: 'STRING' },
-            tells: { type: 'ARRAY', items: { type: 'STRING' } },
-            mentions_real_person: { type: 'BOOLEAN' },
+            topic: { type: 'string', enum: topicKeys },
+            audience: { type: 'string', enum: [...AGE_BANDS] },
+            headline: { type: 'string' },
+            technique: { type: 'string', enum: [...TECHNIQUES] },
+            explanation: { type: 'string' },
+            appeal: { type: 'string' },
+            tells: { type: 'array', items: { type: 'string' } },
+            mentions_real_person: { type: 'boolean' },
           },
           required: ['topic', 'audience', 'headline', 'technique', 'explanation', 'appeal', 'tells', 'mentions_real_person'],
         },

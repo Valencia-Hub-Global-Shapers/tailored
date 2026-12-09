@@ -6,7 +6,7 @@ import { getParticipant } from '@/lib/players';
 import { standing } from '@/lib/standing';
 import { player } from './helpers';
 
-// Demo mode: no Gemini key, bundled sample pool, in-memory database.
+// Demo mode: no AI key, bundled sample pool, in-memory database.
 
 async function truthOf(itemId: string): Promise<'real' | 'fake'> {
   const [row] = await sql<{ kind: 'real' | 'fake' }>('select kind from items where id = $1', [itemId]);

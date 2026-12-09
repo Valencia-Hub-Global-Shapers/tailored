@@ -46,7 +46,7 @@ export async function dailySet(seg: Segment, day: string): Promise<string[]> {
   // until midnight.
   // Borrowed fakes (written for another country) fill the gap for this
   // player but do not count, so the edition is not saved and the next player
-  // gets one made for this country once Gemini answers again.
+  // gets one made for this country once the AI answers again.
   const fakesIn = picked.filter((id) => fakes.some((c) => c.id === id && !c.borrowed)).length;
   if (!isDemo() && fakesIn < Math.min(2, fakeCount)) {
     await logProblem(seg, 'daily edition has too few fakes, not saved', `fakes=${fakesIn}`);

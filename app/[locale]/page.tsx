@@ -243,6 +243,14 @@ export default async function Landing({ params }: PageProps<'/[locale]'>) {
               <div className="label">AIwareness → TAIlored</div>
               <div className="name"><WithHubLink text={t.footer.project} locale={locale} /></div>
               <p style={{ fontSize: 14, color: 'var(--muted)' }}>{L.gsNote}</p>
+              <div className="rule" />
+              <div className="powered">
+                <div className="label">
+                  {L.poweredLabel}{' '}
+                  <a href="https://compactif.ai" target="_blank" rel="noreferrer">CompactifAI</a>
+                </div>
+                <p>{L.poweredText}</p>
+              </div>
             </div>
           </div>
         </section>

@@ -28,6 +28,6 @@ describe('databaseUrl', () => {
   });
 
   it('returns null when there is no Postgres URL', () => {
-    expect(databaseUrl({ GEMINI_API_KEY: 'x', NEXT_PUBLIC_SITE_URL: 'https://x' })).toBeNull();
+    expect(databaseUrl({ AI_API_KEY: 'x', NEXT_PUBLIC_SITE_URL: 'https://x' })).toBeNull();
   });
 });

@@ -10,13 +10,13 @@ El código está en tres archivos:
 |---|---|
 | `lib/content.ts` | Decide cuándo hace falta generar y guarda el resultado |
 | `lib/ai/prompt.ts` | Escribe las instrucciones para el modelo y define el formato de respuesta |
-| `lib/ai/gemini.ts` | Hace la llamada a Gemini, controla la cuota y valida la respuesta |
+| `lib/ai/client.ts` | Hace la llamada a CompactifAI, controla el presupuesto y valida la respuesta |
 
 ## 1. Cuándo se genera
 
 Nunca se genera nada por adelantado. Cuando un jugador empieza una partida, el
 servidor comprueba si en su país e idioma quedan bulos de sus temas que esa
-persona no haya visto. Si faltan, prepara **una sola petición** a Gemini para
+persona no haya visto. Si faltan, prepara **una sola petición** a la IA para
 todos los temas que falten a la vez. Lo generado se guarda y lo aprovecha todo
 el país durante el día, y después se reutiliza hasta 4 meses si hace falta.
 
@@ -25,7 +25,7 @@ idioma sobre la actualidad general.
 
 ## 2. Qué se le envía al modelo
 
-Antes de llamar a Gemini se leen titulares reales recientes de Google News
+Antes de llamar a la IA se leen titulares reales recientes de Google News
 (RSS) para ese país, idioma y tema, con una antigüedad máxima de una semana.
 Si no hay titulares recientes, no se genera nada: es preferible a inventar
 bulos sobre noticias pasadas.
@@ -75,8 +75,11 @@ contiene, en este orden:
 ## 3. Qué devuelve el modelo: JSON con estructura obligatoria
 
 No se le pide solo "responde en JSON". Se usa la **salida estructurada** de
-Gemini: junto con las instrucciones se envía un esquema, y el modelo está
-obligado a cumplirlo. Cada bulo debe traer exactamente estos campos:
+la API de CompactifAI (`response_format` con un JSON schema estricto): junto
+con las instrucciones se envía un esquema, y el modelo está obligado a
+cumplirlo. Si un modelo no admite esquemas, se repite la petición en modo JSON
+simple; el prompt describe la misma estructura y el servidor valida cada campo
+igualmente. Cada bulo debe traer exactamente estos campos:
 
 ```json
 {
@@ -172,6 +175,7 @@ cada jugador y las cifras agregadas para informes.
   Google News no permite filtrar por público, así que la adaptación a cada
   franja de edad la hace el modelo al escribir el bulo, a partir de las
   mismas noticias reales del país.
-- **Calidad según el modelo.** Flash-Lite, que hace la mayor parte del
-  trabajo por su cuota gratuita más amplia, escribe bulos algo menos finos
-  que Flash, que se reserva para la Edición Diaria.
+- **Calidad según el modelo.** Todo lo escribe un solo modelo
+  (`quasar-1-2-358b` por defecto). Si se cambia con `AI_MODEL` o entra un
+  modelo de respaldo, conviene revisar a mano una muestra de bulos, sobre todo
+  en idiomas distintos del inglés.

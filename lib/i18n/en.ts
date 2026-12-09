@@ -28,7 +28,7 @@ export const en = {
     points: 'pts',
     of: 'of',
     today: 'Today',
-    demo: 'Demo mode: no Gemini key is configured, so you are playing a bundled sample. Headlines marked real are illustrative.',
+    demo: 'Demo mode: no AI API key is configured, so you are playing a bundled sample. Headlines marked real are illustrative.',
     error: 'Something went wrong. Please try again.',
     tooMany: 'Too many requests from this connection. Please wait a few minutes and try again.',
     hoursAgo: '{n} h ago',
@@ -323,6 +323,8 @@ export const en = {
     originText: 'TAIlored is built by the Global Shapers Valencia Hub. It grows out of AIwareness, our test of how well people tell real photos from AI images, now played by over 20 Global Shapers hubs on five continents. Images were the first chapter. Words written for you are the next one.',
     originLink: 'Visit AIwareness',
     gsNote: 'The Global Shapers Community is an initiative of the World Economic Forum.',
+    poweredLabel: 'European AI by',
+    poweredText: 'CompactifAI gives us access to its API, so TAIlored writes its fakes with European AI models, compressed to use a fraction of the compute.',
     faqEyebrow: 'Questions',
     faqTitle: 'Good questions to ask.',
     faq: [
@@ -337,6 +339,10 @@ export const en = {
       {
         q: 'What do you store?',
         a: 'An anonymous ID on your device, your age group, country, region, interests and answers. We use them to show where you stand and to publish aggregate research on who falls for what. From the You page you can start over: your past answers stay anonymous, with no link back to you.',
+      },
+      {
+        q: 'Which AI writes the fakes?',
+        a: 'Models by CompactifAI, a European AI company that gives us access to its API. They only receive a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier.',
       },
       {
         q: 'Is it political?',
@@ -539,7 +545,7 @@ export const en = {
       {
         h: 'Who else is involved',
         p: [
-          'Vercel hosts the website and Neon hosts the database. Vercel Web Analytics counts page views in aggregate, without cookies and without identifying you. Google Gemini writes the fake headlines: it receives only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier. Some of these providers may process data outside the European Union.',
+          'Vercel hosts the website and Neon hosts the database. Vercel Web Analytics counts page views in aggregate, without cookies and without identifying you. CompactifAI writes the fake headlines: it receives only a profile segment (for example "25 to 34, Comunitat Valenciana, housing") and recent public headlines, never your identifier. Some of these providers may process data outside the European Union.',
         ],
       },
       {
@@ -610,9 +616,9 @@ export const en = {
       sources: 'News channels',
       interests: 'Interests',
       content: 'Content and AI usage',
-      contentLead: 'Gemini requests per day against the daily budget, and headlines added to the pool.',
+      contentLead: 'AI requests per day against the daily budget, and headlines added to the pool.',
       problems: 'Generation problems (last 2 days)',
-      problemsLead: 'Why a round may have come without fakes: the news feed, Gemini or the filters. Times in UTC.',
+      problemsLead: 'Why a round may have come without fakes: the news feed, the AI or the filters. Times in UTC.',
       noProblems: 'No problems in the last two days.',
       retries: 'Waiting to retry',
       retriesLead: 'Countries whose fake generation failed and will be tried again. Meanwhile their players get older or borrowed fakes. Times in UTC.',
@@ -625,7 +631,7 @@ export const en = {
       accuracyByRound: 'Accuracy by round number',
       overconfidentByRound: 'Sure and wrong, by round number',
       round: 'Round',
-      callsPerDay: 'Gemini requests per day',
+      callsPerDay: 'AI requests per day',
       budget: 'Daily budget',
       fakesPerDay: 'Fakes generated per day',
     },

@@ -91,9 +91,9 @@ derecha). Hay que revisar el diseño entero y pasar a propiedades lógicas
 (`margin-inline-start`...). Es el caso más costoso: AIwareness ya pasó por ello
 con el pastún.
 
-## 6. Efecto en el consumo de Gemini
+## 6. Efecto en el consumo de la IA
 
 La generación de bulos se reparte por **país e idioma**. Cada idioma nuevo que
 se use en un país ya activo suma un grupo más y, por tanto, más peticiones
-diarias a Gemini. Con muchos idiomas, vigila el gráfico "Peticiones a Gemini
-por día" del panel y ajusta `GEMINI_DAILY_BUDGET`.
+diarias a la IA. Con muchos idiomas, vigila el gráfico "Peticiones a la IA
+por día" del panel y ajusta `AI_DAILY_BUDGET`.

@@ -4,7 +4,7 @@ import { GET } from '@/app/api/health/route';
 
 afterEach(() => {
   delete process.env.ADMIN_PASSWORD;
-  delete process.env.GEMINI_API_KEY;
+  delete process.env.AI_API_KEY;
 });
 
 const call = (headers: Record<string, string> = {}) =>
@@ -24,12 +24,12 @@ describe('/api/health', () => {
 
   it('reports which settings exist, never their values', async () => {
     process.env.ADMIN_PASSWORD = 'secret-pass';
-    process.env.GEMINI_API_KEY = 'AIza-super-secret-key';
+    process.env.AI_API_KEY = 'sk-super-secret-key';
     const res = await call({ 'x-admin-password': 'secret-pass' });
     const text = JSON.stringify(await res.json());
-    expect(text).toContain('"GEMINI_API_KEY":true');
+    expect(text).toContain('"AI_API_KEY":true');
     expect(text).toContain('"CRON_SECRET":false');
-    expect(text).not.toContain('AIza-super-secret-key');
+    expect(text).not.toContain('sk-super-secret-key');
     expect(text).not.toContain('secret-pass');
     expect(text).toContain(`"migrations":${MIGRATIONS.length}`);
   });

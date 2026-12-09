@@ -1,5 +1,5 @@
 // Content: real headlines (RSS), budgeted AI fakes and how rounds pick them.
-// See shared.ts for the strategy that keeps Gemini usage within a free quota.
+// See shared.ts for the strategy that keeps AI usage within the daily budget.
 export {
   contentMode, poolTopic, STREAK_BATCH, STREAK_LOW,
   type PlayerContext, type PoolTopic, type Segment,

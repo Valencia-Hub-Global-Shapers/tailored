@@ -5,7 +5,7 @@ import { answer, startRun } from '@/lib/game';
 import { upsertParticipant } from '@/lib/players';
 import { sql } from '@/lib/db';
 
-// Demo mode (no Gemini key): breakdown of answers by news channel and interest.
+// Demo mode (no AI key): breakdown of answers by news channel and interest.
 
 async function play(sources: string[], interests: string[]) {
   const p = await upsertParticipant({

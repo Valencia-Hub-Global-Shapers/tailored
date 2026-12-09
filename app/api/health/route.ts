@@ -1,6 +1,6 @@
 import { json, limited, perIp } from '@/lib/api';
 import { adminEnabled, checkPassword } from '@/lib/admin';
-import { dailyBudget, serverKey } from '@/lib/ai/gemini';
+import { dailyBudget, models, serverKey } from '@/lib/ai/client';
 import { contentMode } from '@/lib/content';
 import { databaseVariable, one, sql } from '@/lib/db';
 import { todayUtc } from '@/lib/domain';
@@ -44,15 +44,15 @@ export async function GET(req: Request) {
     migrations,
     databaseVariable: databaseVariable() ?? 'embedded (no external database)',
     config: {
-      GEMINI_API_KEY: Boolean(serverKey()),
+      AI_API_KEY: Boolean(serverKey()),
       ADMIN_PASSWORD: adminEnabled(),
       RATE_LIMIT_SALT: Boolean(process.env.RATE_LIMIT_SALT),
       CRON_SECRET: Boolean(process.env.CRON_SECRET),
       NEXT_PUBLIC_SITE_URL: Boolean(process.env.NEXT_PUBLIC_SITE_URL),
       NEXT_PUBLIC_CONTACT_EMAIL: Boolean(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-      GEMINI_DAILY_BUDGET: Boolean(process.env.GEMINI_DAILY_BUDGET),
+      AI_DAILY_BUDGET: Boolean(process.env.AI_DAILY_BUDGET),
     },
-    ai: { callsToday: aiCallsToday, dailyBudget: dailyBudget() },
+    ai: { models: models(), callsToday: aiCallsToday, dailyBudget: dailyBudget() },
     // Why recent rounds may have had no fakes (last two days, newest first).
     problems,
   }, db ? 200 : 503);

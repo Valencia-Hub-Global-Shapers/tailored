@@ -30,7 +30,7 @@ export const es: Dict = {
     points: 'pts',
     of: 'de',
     today: 'Hoy',
-    demo: 'Modo demo: no hay clave de Gemini configurada, así que juegas con una muestra incluida. Los titulares marcados como reales son ilustrativos.',
+    demo: 'Modo demo: no hay clave de la API de IA configurada, así que juegas con una muestra incluida. Los titulares marcados como reales son ilustrativos.',
     error: 'Algo ha fallado. Inténtalo de nuevo.',
     tooMany: 'Demasiadas peticiones desde esta conexión. Espera unos minutos y vuelve a intentarlo.',
     hoursAgo: 'hace {n} h',
@@ -325,6 +325,8 @@ export const es: Dict = {
     originText: 'TAIlored lo construye el Global Shapers Valencia Hub. Nace de AIwareness, nuestro test para distinguir fotos reales de imágenes generadas por IA, que ya juegan más de 20 hubs de Global Shapers en cinco continentes. Las imágenes fueron el primer capítulo. Las palabras escritas para ti son el siguiente.',
     originLink: 'Visitar AIwareness',
     gsNote: 'La Global Shapers Community es una iniciativa del Foro Económico Mundial.',
+    poweredLabel: 'IA europea de',
+    poweredText: 'CompactifAI nos cede el acceso a su API para que TAIlored escriba sus bulos con modelos de IA europeos, comprimidos para usar una fracción del cómputo.',
     faqEyebrow: 'Preguntas',
     faqTitle: 'Buenas preguntas.',
     faq: [
@@ -339,6 +341,10 @@ export const es: Dict = {
       {
         q: '¿Qué guardáis?',
         a: 'Un identificador anónimo en tu dispositivo, tu franja de edad, país, región, intereses y respuestas. Los usamos para mostrarte tu posición y para publicar investigación agregada sobre quién cae en qué. Desde la página Tú puedes empezar de cero: tus respuestas anteriores quedan de forma anónima, sin ningún vínculo contigo.',
+      },
+      {
+        q: '¿Qué IA escribe los bulos?',
+        a: 'Modelos de CompactifAI, una IA europea que nos cede el acceso a su API. Solo reciben un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador.',
       },
       {
         q: '¿Es político?',
@@ -541,7 +547,7 @@ export const es: Dict = {
       {
         h: 'Quién más interviene',
         p: [
-          'Vercel aloja la web y Neon la base de datos. Vercel Web Analytics cuenta las visitas de forma agregada, sin cookies y sin identificarte. Google Gemini escribe los bulos: solo recibe un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador. Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea.',
+          'Vercel aloja la web y Neon la base de datos. Vercel Web Analytics cuenta las visitas de forma agregada, sin cookies y sin identificarte. CompactifAI escribe los bulos: solo recibe un segmento de perfil (por ejemplo "25 a 34, Comunitat Valenciana, vivienda") y titulares públicos recientes, nunca tu identificador. Algunos de estos proveedores pueden tratar datos fuera de la Unión Europea.',
         ],
       },
       {
@@ -612,9 +618,9 @@ export const es: Dict = {
       sources: 'Canales de información',
       interests: 'Intereses',
       content: 'Contenido y uso de la IA',
-      contentLead: 'Peticiones a Gemini por día frente al presupuesto diario, y titulares añadidos al pool.',
+      contentLead: 'Peticiones a la IA por día frente al presupuesto diario, y titulares añadidos al pool.',
       problems: 'Problemas de generación (últimos 2 días)',
-      problemsLead: 'Por qué una partida puede haber salido sin bulos: el feed de noticias, Gemini o los filtros. Horas en UTC.',
+      problemsLead: 'Por qué una partida puede haber salido sin bulos: el feed de noticias, la IA o los filtros. Horas en UTC.',
       noProblems: 'Sin problemas en los dos últimos días.',
       retries: 'Pendientes de reintentar',
       retriesLead: 'Países cuya generación de bulos falló y se volverá a intentar. Mientras tanto, sus jugadores reciben bulos anteriores o prestados. Horas en UTC.',
@@ -627,7 +633,7 @@ export const es: Dict = {
       accuracyByRound: 'Acierto por número de partida',
       overconfidentByRound: 'Seguros y equivocados, por número de partida',
       round: 'Partida',
-      callsPerDay: 'Peticiones a Gemini por día',
+      callsPerDay: 'Peticiones a la IA por día',
       budget: 'Presupuesto diario',
       fakesPerDay: 'Bulos generados por día',
     },

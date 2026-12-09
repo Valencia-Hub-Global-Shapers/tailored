@@ -98,9 +98,9 @@ function byAudience(items: Candidate[], age: AgeBand): Candidate[] {
   return [...shuffle(mine), ...shuffle(rest)];
 }
 
-// Fresh fakes first; if the pool is dry (budget spent, Gemini down), older
+// Fresh fakes first; if the pool is dry (budget spent, AI down), older
 // ones. If this country and language has none at all (a new segment while
-// Gemini is overloaded), fakes written for other countries in the same
+// the AI is overloaded), fakes written for other countries in the same
 // language, so a round never comes with only real headlines.
 export async function fakesWithFallback(
   seg: Segment, topics: PoolTopic[] | null, pid: string, limit: number, exclude?: string[],
@@ -139,7 +139,7 @@ export async function pickTraining(p: PlayerContext, n: number): Promise<Candida
   if (isDemo()) await seedDemo();
   await Promise.all(topics.map((t) => ensureReal(seg, t)));
   const fakesWanted = 2 + Math.floor(Math.random() * 3);
-  // At most one Gemini request, shared with everyone in this country today.
+  // At most one AI request, shared with everyone in this country today.
   await ensureFakes({
     seg, topics, participantId: p.id, focusAge: p.age_band,
     need: Math.ceil(fakesWanted / topics.length) + 1,

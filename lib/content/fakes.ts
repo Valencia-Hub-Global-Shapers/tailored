@@ -11,12 +11,12 @@ import {
 import { sql } from '@/lib/db';
 import type { Topic } from '@/lib/domain';
 import { countryName, regionName } from '@/lib/geo';
-import { callsToday, dailyBudget, generateBatch } from '@/lib/ai/gemini';
+import { callsToday, dailyBudget, generateBatch } from '@/lib/ai/client';
 import type { TopicRequest } from '@/lib/ai/prompt';
 import { topicLabel } from '@/lib/i18n';
 import { localeConfig } from '@/lib/locales';
 
-/* ---------- Fakes (Gemini, budgeted) ---------- */
+/* ---------- Fakes (AI, budgeted) ---------- */
 
 export async function unseenFakes(
   seg: Segment, topics: PoolTopic[] | null, participantId: string, hours = FRESH_HOURS,
@@ -80,7 +80,7 @@ function toRetry(opts: RetryOptions, topics: PoolTopic[]): RetryOptions {
  * topic has not hit its daily cap for the country.
  *
  * A failed request puts the country on the retry list (./retry). While it
- * waits there, players do not call Gemini: they get the fallbacks at once
+ * waits there, players do not call the AI: they get the fallbacks at once
  * ('pending') and their topics join the next retry.
  */
 export async function ensureFakes(opts: RetryOptions & {
@@ -140,7 +140,7 @@ export async function ensureFakes(opts: RetryOptions & {
       regionName: seg.region ? regionName(seg.country, seg.region) : undefined,
       topics: requests,
       focusAge: opts.focusAge ?? null,
-    }, purpose);
+    });
     for (const f of drafts) {
       await sql(
         `insert into items (id, kind, locale, country, topic, age_band, headline, published_at,

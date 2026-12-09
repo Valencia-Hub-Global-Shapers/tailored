@@ -17,26 +17,31 @@ export async function player(opts: {
   });
 }
 
+const completion = (content: string) => ({
+  choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
+});
+
 export interface ServiceLog {
   rss: string[];
-  gemini: { model: string; topics: [string, number][] }[];
+  ai: { model: string; topics: [string, number][] }[];
 }
 
-// Stubs Google News and Gemini. Fake headlines start with "FAKE" so tests
-// can answer correctly. `failModel` makes one model return a daily-quota error.
+// Stubs Google News and the AI API (OpenAI-compatible Chat Completions).
+// Fake headlines start with "FAKE" so tests can answer correctly.
+// `failModel` makes one model return a rate-limit error.
 export function stubServices(opts: {
   failModel?: string;
   // Make one model fail in a different way than a quota error.
   badModel?: {
     model: string;
     // overloaded: every call answers 503. overloaded_once: only the first.
-    // thinking_overloaded_once: rejects a zero thinking budget with 400, and
-    // answers 503 to the first call that does think.
+    // schema_overloaded_once: rejects a JSON schema with 400, and answers
+    // 503 to the first call in plain JSON mode.
     kind: 'forbidden' | 'invalid_json' | 'empty' | 'timeout' | 'overloaded' | 'overloaded_once'
-      | 'thinking_overloaded_once';
+      | 'schema_overloaded_once';
   };
 } = {}): ServiceLog {
-  const log: ServiceLog = { rss: [], gemini: [] };
+  const log: ServiceLog = { rss: [], ai: [] };
   let n = 0;
   let overloadedOnce = false;
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -52,30 +57,31 @@ export function stubServices(opts: {
       }).join('');
       return new Response(`<rss><channel>${items}</channel></rss>`, { status: 200 });
     }
-    if (url.includes('generateContent')) {
-      const model = url.split('/models/')[1].split(':')[0];
+    if (url.includes('/chat/completions')) {
+      const body = JSON.parse(String(init?.body));
+      const model: string = body.model;
       if (opts.failModel === model) {
-        log.gemini.push({ model: `${model}:429`, topics: [] });
+        log.ai.push({ model: `${model}:429`, topics: [] });
         return new Response(JSON.stringify({
-          error: { code: 429, message: 'Quota exceeded, quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier' },
-        }), { status: 429 });
+          error: { code: 429, message: 'Rate limit exceeded' },
+        }), { status: 429, headers: { 'retry-after': '3600' } });
       }
-      if (opts.badModel?.model === model && opts.badModel.kind === 'thinking_overloaded_once'
-        && JSON.parse(String(init?.body)).generationConfig.thinkingConfig) {
-        log.gemini.push({ model: `${model}:400`, topics: [] });
-        return new Response(JSON.stringify({ error: { code: 400, message: 'thinking budget 0 not supported' } }), { status: 400 });
+      if (opts.badModel?.model === model && opts.badModel.kind === 'schema_overloaded_once'
+        && body.response_format.type === 'json_schema') {
+        log.ai.push({ model: `${model}:400`, topics: [] });
+        return new Response(JSON.stringify({ error: { code: 400, message: 'json_schema not supported' } }), { status: 400 });
       }
       const overload = opts.badModel?.model === model
-        && ['overloaded', 'overloaded_once', 'thinking_overloaded_once'].includes(opts.badModel.kind);
+        && ['overloaded', 'overloaded_once', 'schema_overloaded_once'].includes(opts.badModel.kind);
       if (overload && !(opts.badModel?.kind !== 'overloaded' && overloadedOnce)) {
         overloadedOnce = true;
-        log.gemini.push({ model: `${model}:503`, topics: [] });
+        log.ai.push({ model: `${model}:503`, topics: [] });
         return new Response(JSON.stringify({
           error: { code: 503, message: 'This model is currently experiencing high demand.', status: 'UNAVAILABLE' },
         }), { status: 503 });
       }
       if (opts.badModel?.model === model && !overload) {
-        log.gemini.push({ model: `${model}:${opts.badModel.kind}`, topics: [] });
+        log.ai.push({ model: `${model}:${opts.badModel.kind}`, topics: [] });
         if (opts.badModel.kind === 'timeout') {
           throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
         }
@@ -83,13 +89,12 @@ export function stubServices(opts: {
           return new Response(JSON.stringify({ error: { code: 403, message: 'permission denied' } }), { status: 403 });
         }
         const text = opts.badModel.kind === 'invalid_json' ? '{"fakes": [{"headline": "cut off' : '{"fakes": []}';
-        return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
+        return new Response(JSON.stringify(completion(text)), { status: 200 });
       }
-      const body = JSON.parse(String(init?.body));
-      const prompt: string = body.contents[0].parts[0].text;
+      const prompt: string = body.messages[0].content;
       const topics = [...prompt.matchAll(/Topic "([^"]+)" \([^)]*\): write (\d+)/g)]
         .map((m) => [m[1], Number(m[2])] as [string, number]);
-      log.gemini.push({ model, topics });
+      log.ai.push({ model, topics });
       const fakes = topics.flatMap(([topic, count]) => Array.from({ length: count }, () => {
         n += 1;
         return {
@@ -102,9 +107,7 @@ export function stubServices(opts: {
         topic: topics[0]?.[0] ?? 'top', audience: '25-34', headline: 'FAKE headline naming a real person to be dropped',
         technique: 'emotion', explanation: 'x', appeal: 'y', tells: [], mentions_real_person: true,
       });
-      return new Response(JSON.stringify({
-        candidates: [{ content: { parts: [{ text: JSON.stringify({ fakes }) }] } }],
-      }), { status: 200 });
+      return new Response(JSON.stringify(completion(JSON.stringify({ fakes }))), { status: 200 });
     }
     throw new Error(`unexpected fetch ${url}`);
   }));

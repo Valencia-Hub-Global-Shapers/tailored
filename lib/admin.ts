@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { one, sql } from '@/lib/db';
-import { dailyBudget } from '@/lib/ai/gemini';
+import { dailyBudget } from '@/lib/ai/client';
 import { pendingRetries } from '@/lib/content/retry';
 import { NO_PROFILE_VALUE } from '@/lib/domain';
 

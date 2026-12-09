@@ -2,9 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sql } from '@/lib/db';
 import { startRun } from '@/lib/game';
 import { retryDue } from '@/lib/content';
+import { DEFAULT_MODEL } from '@/lib/ai/client';
 import { player, stubServices } from './helpers';
 
-// Live mode with Google News and Gemini stubbed: checks how many AI
+const MAIN = DEFAULT_MODEL;
+const BACKUP = 'backup-model';
+
+// Live mode with Google News and the AI API stubbed: checks how many AI
 // requests real play actually costs.
 
 // Cool-offs on failing models are stored in the database and would leak
@@ -12,36 +16,49 @@ import { player, stubServices } from './helpers';
 const clearBlocks = () => sql(`delete from gen_locks where key like 'quota:%'`);
 
 beforeEach(async () => {
-  process.env.GEMINI_API_KEY = 'test-key';
-  process.env.GEMINI_DAILY_BUDGET = '100';
+  process.env.AI_API_KEY = 'test-key';
+  process.env.AI_DAILY_BUDGET = '100';
+  process.env.AI_FALLBACK_MODELS = BACKUP;
   await clearBlocks();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete process.env.GEMINI_API_KEY;
-  delete process.env.GEMINI_DAILY_BUDGET;
+  delete process.env.AI_API_KEY;
+  delete process.env.AI_DAILY_BUDGET;
+  delete process.env.AI_FALLBACK_MODELS;
 });
 
 describe('budgeted generation', () => {
-  it('shares one daily edition request per country and reserves Flash for it', async () => {
+  it('shares one daily edition request per country', async () => {
     const log = stubServices();
     await startRun(await player(), 'daily');
     await startRun(await player(), 'daily');
-    expect(log.gemini).toHaveLength(1);
-    expect(log.gemini[0].model).toBe('gemini-flash-latest');
-    expect(log.gemini[0].topics).toEqual([['top', expect.any(Number)]]);
+    expect(log.ai).toHaveLength(1);
+    expect(log.ai[0].model).toBe(MAIN);
+    expect(log.ai[0].topics).toEqual([['top', expect.any(Number)]]);
   });
 
-  it('covers all missing training topics in a single Flash-Lite request, then reuses them', async () => {
+  it('covers all missing training topics in a single request, then reuses them', async () => {
     const log = stubServices();
     const interests = ['housing', 'politics', 'health'];
     await startRun(await player({ interests }), 'train');
     await startRun(await player({ interests }), 'train');
-    const training = log.gemini.filter((g) => !g.topics.some(([t]) => t === 'top'));
+    const training = log.ai.filter((g) => !g.topics.some(([t]) => t === 'top'));
     expect(training).toHaveLength(1);
-    expect(training[0].model).toBe('gemini-flash-lite-latest');
+    expect(training[0].model).toBe(MAIN);
     expect(training[0].topics.map(([t]) => t).sort()).toEqual([...interests].sort());
+  });
+
+  it('uses the model set in AI_MODEL', async () => {
+    process.env.AI_MODEL = 'some-other-model';
+    try {
+      const log = stubServices();
+      await startRun(await player({ country: 'FR', locale: 'en' }), 'daily');
+      expect(log.ai.map((g) => g.model)).toEqual(['some-other-model']);
+    } finally {
+      delete process.env.AI_MODEL;
+    }
   });
 
   it('drops fakes that name a real person', async () => {
@@ -51,26 +68,25 @@ describe('budgeted generation', () => {
     expect(named).toHaveLength(0);
   });
 
-  it('skips a model for the day after a daily-quota error', async () => {
-    const log = stubServices({ failModel: 'gemini-flash-latest' });
+  it('skips a model for a while after a rate-limit error', async () => {
+    const log = stubServices({ failModel: MAIN });
     await startRun(await player({ country: 'AR' }), 'daily');
     await startRun(await player({ country: 'CO' }), 'daily');
-    const flashCalls = log.gemini.filter((g) => g.model.startsWith('gemini-flash-latest'));
-    expect(flashCalls).toHaveLength(1);
-    expect(log.gemini.filter((g) => g.model === 'gemini-flash-lite-latest')).toHaveLength(2);
+    expect(log.ai.filter((g) => g.model.startsWith(MAIN))).toHaveLength(1);
+    expect(log.ai.filter((g) => g.model === BACKUP)).toHaveLength(2);
   });
 
-  it('stops calling Gemini once the daily budget is spent', async () => {
-    process.env.GEMINI_DAILY_BUDGET = '1';
+  it('stops calling the AI once the daily budget is spent', async () => {
+    process.env.AI_DAILY_BUDGET = '1';
     await sql('delete from ai_usage');
     const log = stubServices();
     await startRun(await player({ country: 'US', locale: 'en' }), 'daily');
     await startRun(await player({ country: 'GB', locale: 'en' }), 'daily');
-    expect(log.gemini).toHaveLength(1);
+    expect(log.ai).toHaveLength(1);
   });
 });
 
-describe('a failing daily model', () => {
+describe('a failing model', () => {
   const dailyBuckets = async () => sql<{ n: number }>(
     `select count(*)::int as n from daily_sets`,
   );
@@ -78,28 +94,27 @@ describe('a failing daily model', () => {
   // One country per case: a saved daily edition is reused for the whole day.
   const cases = [['forbidden', 'PE'], ['invalid_json', 'CL'], ['empty', 'EC'], ['timeout', 'BO']] as const;
   for (const [kind, country] of cases) {
-    it(`falls back to Flash-Lite when Flash answers with: ${kind}`, async () => {
-      const log = stubServices({ badModel: { model: 'gemini-flash-latest', kind } });
+    it(`falls back to the next model when the main one answers with: ${kind}`, async () => {
+      const log = stubServices({ badModel: { model: MAIN, kind } });
       const run = await startRun(await player({ country }), 'daily');
       const kinds = await sql<{ kind: string }>(
         `select kind from items where id = any($1)`, [run.items.map((i) => i.id)],
       );
       expect(kinds.filter((k) => k.kind === 'fake').length).toBeGreaterThanOrEqual(2);
-      expect(log.gemini.some((g) => g.model === 'gemini-flash-lite-latest')).toBe(true);
+      expect(log.ai.some((g) => g.model === BACKUP)).toBe(true);
     });
   }
 
   it('stops asking a model that timed out, so the next country does not wait for it again', async () => {
-    const log = stubServices({ badModel: { model: 'gemini-flash-latest', kind: 'timeout' } });
+    const log = stubServices({ badModel: { model: MAIN, kind: 'timeout' } });
     await startRun(await player({ country: 'PY' }), 'daily');
     await startRun(await player({ country: 'VE' }), 'daily');
-    const flashCalls = log.gemini.filter((g) => g.model.startsWith('gemini-flash-latest'));
-    expect(flashCalls).toHaveLength(1);
+    expect(log.ai.filter((g) => g.model.startsWith(MAIN))).toHaveLength(1);
   });
 
   it('does not save a daily edition that has no fakes, so the next player retries', async () => {
     // Both models unusable: the round is still playable (real headlines)...
-    stubServices({ failModel: 'gemini-flash-latest' });
+    stubServices({ failModel: MAIN });
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes('/rss')) {
@@ -119,7 +134,7 @@ describe('a failing daily model', () => {
     // gets a proper edition.
     await clearBlocks();
     stubServices();
-    // Players do not call Gemini while the retry waits; once it is due, the
+    // Players do not call the AI while the retry waits; once it is due, the
     // next one does.
     await sql(`update gen_retries set next_at = now() where key = 'es:UY:daily'`);
     const next = await startRun(await player({ country: 'UY' }), 'daily');
@@ -128,14 +143,10 @@ describe('a failing daily model', () => {
   });
   it('records why a round ended up without fakes', async () => {
     await sql(`delete from gen_problems`);
-    // No Flash fallback, so the only model's empty reply leaves no fakes.
-    process.env.GEMINI_DAILY_MODEL = '';
-    stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'empty' } });
-    try {
-      await startRun(await player({ country: 'IT', locale: 'en' }), 'train');
-    } finally {
-      delete process.env.GEMINI_DAILY_MODEL;
-    }
+    // No fallback model, so the only model's empty reply leaves no fakes.
+    process.env.AI_FALLBACK_MODELS = '';
+    stubServices({ badModel: { model: MAIN, kind: 'empty' } });
+    await startRun(await player({ country: 'IT', locale: 'en' }), 'train');
     const rows = await sql<{ segment: string; stage: string; detail: string }>(
       `select segment, stage, detail from gen_problems order by id`,
     );
@@ -151,35 +162,31 @@ describe('a failing daily model', () => {
   });
 
   it('retries an overloaded model once before moving on', async () => {
-    const log = stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'overloaded_once' } });
+    const log = stubServices({ badModel: { model: MAIN, kind: 'overloaded_once' } });
     const run = await startRun(await player({ country: 'NZ', locale: 'en' }), 'train');
-    expect(log.gemini.map((g) => g.model)).toEqual(['gemini-flash-lite-latest:503', 'gemini-flash-lite-latest']);
+    expect(log.ai.map((g) => g.model)).toEqual([`${MAIN}:503`, MAIN]);
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
     expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
   });
 
-  it('falls back to Flash for training when Flash-Lite stays overloaded', async () => {
-    const log = stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'overloaded' } });
+  it('falls back to the next model when the main one stays overloaded', async () => {
+    const log = stubServices({ badModel: { model: MAIN, kind: 'overloaded' } });
     const run = await startRun(await player({ country: 'IE', locale: 'en' }), 'train');
-    expect(log.gemini.map((g) => g.model)).toEqual([
-      'gemini-flash-lite-latest:503', 'gemini-flash-lite-latest:503', 'gemini-flash-latest',
-    ]);
+    expect(log.ai.map((g) => g.model)).toEqual([`${MAIN}:503`, `${MAIN}:503`, BACKUP]);
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
     expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
   });
 
-  it('retries an overload on a model that needs thinking too', async () => {
-    const log = stubServices({ badModel: { model: 'gemini-flash-lite-latest', kind: 'thinking_overloaded_once' } });
+  it('falls back to plain JSON mode, and still retries an overload there', async () => {
+    const log = stubServices({ badModel: { model: MAIN, kind: 'schema_overloaded_once' } });
     const run = await startRun(await player({ country: 'AU', locale: 'en' }), 'train');
-    expect(log.gemini.map((g) => g.model)).toEqual([
-      'gemini-flash-lite-latest:400', 'gemini-flash-lite-latest:503', 'gemini-flash-lite-latest',
-    ]);
+    expect(log.ai.map((g) => g.model)).toEqual([`${MAIN}:400`, `${MAIN}:503`, MAIN]);
     const kinds = await sql<{ kind: string }>(`select kind from items where id = any($1)`, [run.items.map((i) => i.id)]);
     expect(kinds.some((k) => k.kind === 'fake')).toBe(true);
   });
 });
 
-describe('a new country while Gemini is down', () => {
+describe('a new country while the AI is down', () => {
   // The most overdue entry runs first, so entries left by one test would be
   // picked up by the next.
   beforeEach(async () => {
@@ -187,11 +194,11 @@ describe('a new country while Gemini is down', () => {
   });
 
   // Every model answers 503; news feeds still work.
-  const geminiDown = () => {
+  const aiDown = () => {
     const log = stubServices();
     const ok = vi.mocked(fetch).getMockImplementation()!;
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      if (String(input).includes('generateContent')) {
+      if (String(input).includes('/chat/completions')) {
         return new Response(JSON.stringify({ error: { code: 503, message: 'high demand' } }), { status: 503 });
       }
       return ok(input, init);
@@ -208,7 +215,7 @@ describe('a new country while Gemini is down', () => {
     vi.unstubAllGlobals();
     await clearBlocks();
 
-    geminiDown();
+    aiDown();
     const run = await startRun(await player({ country: 'LU', locale: 'en', interests: ['science'] }), 'train');
     const borrowed = await fakeCountries(run.items.map((i) => i.id));
     expect(borrowed.length).toBeGreaterThan(0);
@@ -216,7 +223,7 @@ describe('a new country while Gemini is down', () => {
   });
 
   it('serves a daily edition with borrowed fakes but does not save it', async () => {
-    geminiDown();
+    aiDown();
     const run = await startRun(await player({ country: 'MT', locale: 'en' }), 'daily');
     expect(run.items).toHaveLength(5);
     expect((await fakeCountries(run.items.map((i) => i.id))).length).toBeGreaterThan(0);
@@ -229,15 +236,15 @@ describe('a new country while Gemini is down', () => {
   );
   const due = (country: string) => sql(`update gen_retries set next_at = now() where key like $1`, [`en:${country}:%`]);
 
-  it('remembers the failure and retries until Gemini answers', async () => {
-    geminiDown();
+  it('remembers the failure and retries until the AI answers', async () => {
+    aiDown();
     await startRun(await player({ country: 'CY', locale: 'en', interests: ['health'] }), 'train');
     expect(await retries('CY')).toEqual([{ key: 'en:CY:bulk', attempts: 1, topics: ['health'] }]);
 
     // Not due yet: nothing runs.
     expect(await retryDue()).toBe(false);
 
-    // Due, Gemini still down: the pause grows.
+    // Due, AI still down: the pause grows.
     await due('CY');
     await clearBlocks();
     expect(await retryDue()).toBe(true);
@@ -247,7 +254,7 @@ describe('a new country while Gemini is down', () => {
     );
     expect(again).toEqual([{ attempts: 2, wait: 2 }]);
 
-    // Due, Gemini back: fakes for Cyprus, the entry is gone, and it shows.
+    // Due, AI back: fakes for Cyprus, the entry is gone, and it shows.
     vi.unstubAllGlobals();
     stubServices();
     await due('CY');
@@ -261,25 +268,25 @@ describe('a new country while Gemini is down', () => {
   });
 
   it('keeps one entry per country and does not make players wait while it is pending', async () => {
-    const log = geminiDown();
+    const log = aiDown();
     await startRun(await player({ country: 'BS', locale: 'en', interests: ['health'] }), 'train');
-    const calls = log.gemini.length;
-    // A second player with other interests: served at once, no Gemini call,
+    const calls = log.ai.length;
+    // A second player with other interests: served at once, no AI call,
     // and their topics join the same entry.
     await clearBlocks();
     const run = await startRun(await player({ country: 'BS', locale: 'en', interests: ['climate'] }), 'train');
     expect(run.items.length).toBeGreaterThan(0);
-    expect(log.gemini.length).toBe(calls);
+    expect(log.ai.length).toBe(calls);
     const [entry] = await retries('BS');
     expect(entry.attempts).toBe(1);
     expect([...entry.topics].sort()).toEqual(['climate', 'health']);
   });
 
   it('leaves the last part of the daily budget to players', async () => {
-    geminiDown();
+    aiDown();
     await startRun(await player({ country: 'BZ', locale: 'en', interests: ['health'] }), 'train');
     await due('BZ');
-    process.env.GEMINI_DAILY_BUDGET = '10';
+    process.env.AI_DAILY_BUDGET = '10';
     await sql(`insert into ai_usage (day, calls) values (current_date, 8)
                on conflict (day) do update set calls = 8`);
     try {
@@ -291,7 +298,7 @@ describe('a new country while Gemini is down', () => {
   });
 
   it('gives up after a day', async () => {
-    geminiDown();
+    aiDown();
     await startRun(await player({ country: 'IS', locale: 'en', interests: ['health'] }), 'train');
     await sql(`update gen_retries set next_at = now(), first_failed_at = now() - interval '25 hours'
                where key like 'en:IS:%'`);

@@ -33,15 +33,15 @@ async function get(path, headers = {}) {
 }
 
 const FIX = {
-  GEMINI_API_KEY: 'Create a key at https://aistudio.google.com/apikey',
+  AI_API_KEY: 'The CompactifAI API key (https://docs.compactif.ai)',
   ADMIN_PASSWORD: 'Any long random password for the team dashboard',
   RATE_LIMIT_SALT: 'Any long random string (hashes IPs for rate limiting)',
   CRON_SECRET: 'Any long random string (protects the daily job)',
   NEXT_PUBLIC_SITE_URL: 'The public URL, no trailing slash',
   NEXT_PUBLIC_CONTACT_EMAIL: 'Contact email shown on the privacy page',
-  GEMINI_DAILY_BUDGET: 'Optional, defaults to 450; keep it under your Flash-Lite quota',
+  AI_DAILY_BUDGET: 'Optional, defaults to 450 AI requests a day; tune it to the CompactifAI plan',
 };
-const OPTIONAL = new Set(['GEMINI_DAILY_BUDGET', 'NEXT_PUBLIC_CONTACT_EMAIL']);
+const OPTIONAL = new Set(['AI_DAILY_BUDGET', 'NEXT_PUBLIC_CONTACT_EMAIL']);
 
 console.log(`\nChecking ${base}\n`);
 
@@ -69,7 +69,7 @@ if (info) {
   else bad('database is not reachable: check DATABASE_URL / the Neon integration');
   if (info.mode === 'live') ok('live mode: real news and AI-written fakes');
   else if (allowDemo) warn('demo mode (allowed)');
-  else bad('demo mode: GEMINI_API_KEY is missing or the site was not redeployed after adding it');
+  else bad('demo mode: AI_API_KEY is missing or the site was not redeployed after adding it');
 }
 
 console.log('\nSettings');
@@ -90,7 +90,10 @@ if (info?.config) {
     else if (OPTIONAL.has(name)) warn(`${name} is not set (optional). ${FIX[name] ?? ''}`);
     else bad(`${name} is not set. ${FIX[name] ?? ''}`);
   }
-  if (info.ai) ok(`Gemini requests today: ${info.ai.callsToday} of a ${info.ai.dailyBudget} budget`);
+  if (info.ai) {
+    if (info.ai.models) ok(`AI models, in order: ${info.ai.models.join(', ')}`);
+    ok(`AI requests today: ${info.ai.callsToday} of a ${info.ai.dailyBudget} budget`);
+  }
   if (info.problems?.length) {
     warn(`content problems in the last two days (newest first):`);
     for (const p of info.problems) {

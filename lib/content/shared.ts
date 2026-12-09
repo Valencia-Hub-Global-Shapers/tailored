@@ -2,20 +2,20 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { one, sql } from '@/lib/db';
 import type { AgeBand, Locale, Topic } from '@/lib/domain';
-import { serverKey } from '@/lib/ai/gemini';
+import { serverKey } from '@/lib/ai/client';
 import { DEMO_ITEMS } from '@/lib/demo';
 import { hashString, shuffle } from '@/lib/random';
 
 
 /*
- * Content strategy, tuned for a free Gemini quota:
+ * Content strategy, tuned to keep AI requests (and their cost) low:
  *
  * - Nothing is generated for countries or topics nobody plays. Every batch
  *   is triggered by a real player and then shared with everyone in the same
  *   country and language for the rest of the day (and reused for 3 days).
  * - One request covers several topics at once (a training round needs one
  *   call at most; a Sudden Death refill of 10 fakes is one call).
- * - A per-topic daily cap and a global daily budget (lib/ai/gemini.ts)
+ * - A per-topic daily cap and a global daily budget (lib/ai/client.ts)
  *   bound the number of calls no matter how many people play.
  * - When the budget is spent or the API fails, older fakes (up to 4 months,
  *   FAKE_MAX_AGE_DAYS) are served instead of failing, newest first.

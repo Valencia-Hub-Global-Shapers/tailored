@@ -1,6 +1,6 @@
 import { LOCALES, type Locale, type Technique, type Topic } from '@/lib/domain';
 
-// Bundled pool used only when no GEMINI_API_KEY is configured, so the game
+// Bundled pool used only when no AI_API_KEY is configured, so the game
 // runs end to end in local development. The UI flags every demo session.
 // "Real" demo headlines are illustrative, not verified reporting.
 export interface DemoItem {

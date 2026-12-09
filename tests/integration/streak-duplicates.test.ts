@@ -8,14 +8,14 @@ import { player, stubServices } from './helpers';
 // time with a different URL. A player must still never see it twice.
 
 beforeEach(() => {
-  process.env.GEMINI_API_KEY = 'test-key';
-  process.env.GEMINI_DAILY_BUDGET = '100';
+  process.env.AI_API_KEY = 'test-key';
+  process.env.AI_DAILY_BUDGET = '100';
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete process.env.GEMINI_API_KEY;
-  delete process.env.GEMINI_DAILY_BUDGET;
+  delete process.env.AI_API_KEY;
+  delete process.env.AI_DAILY_BUDGET;
 });
 
 it('never shows the same headline twice in a Sudden Death run', async () => {

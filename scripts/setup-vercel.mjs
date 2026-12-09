@@ -7,7 +7,7 @@
 //
 // Options:  --deploy | --no-deploy   skip the deploy question
 // Optional environment variables to skip prompts (useful in scripts):
-//   GEMINI_API_KEY, SITE_URL, CONTACT_EMAIL, DAILY_BUDGET
+//   AI_API_KEY, SITE_URL, CONTACT_EMAIL, DAILY_BUDGET
 //
 // The Vercel CLI runs through npx, nothing to install. Secrets are generated
 // here or typed without echo, and are never written to disk.
@@ -107,13 +107,13 @@ for (const name of ['ADMIN_PASSWORD', 'RATE_LIMIT_SALT', 'CRON_SECRET']) {
   if (name === 'ADMIN_PASSWORD') { adminPassword = value; generatedAdmin = value; }
 }
 
-say('4/5  Gemini key and site settings');
-if (has('GEMINI_API_KEY')) {
-  ok('GEMINI_API_KEY already exists, left as it is');
+say('4/5  AI key and site settings');
+if (has('AI_API_KEY')) {
+  ok('AI_API_KEY already exists, left as it is');
 } else {
-  console.log('  Create the key at https://aistudio.google.com/apikey (no billing) and paste it.');
-  const key = process.env.GEMINI_API_KEY ?? await ask('  GEMINI_API_KEY (hidden, Enter to skip): ', { hidden: true });
-  if (key) add('GEMINI_API_KEY', key, 'secret');
+  console.log('  Paste the CompactifAI API key (see https://docs.compactif.ai).');
+  const key = process.env.AI_API_KEY ?? await ask('  AI_API_KEY (hidden, Enter to skip): ', { hidden: true });
+  if (key) add('AI_API_KEY', key, 'secret');
   else warn('skipped: the site stays in demo mode until you add it');
 }
 if (has('NEXT_PUBLIC_SITE_URL')) {
@@ -128,11 +128,11 @@ if (has('NEXT_PUBLIC_CONTACT_EMAIL')) {
   const mail = process.env.CONTACT_EMAIL ?? await ask('  Contact email for the privacy page (Enter to skip): ');
   if (mail) add('NEXT_PUBLIC_CONTACT_EMAIL', mail, 'config'); else warn('contact email skipped');
 }
-if (has('GEMINI_DAILY_BUDGET')) {
-  ok('GEMINI_DAILY_BUDGET already exists');
+if (has('AI_DAILY_BUDGET')) {
+  ok('AI_DAILY_BUDGET already exists');
 } else {
-  const budget = process.env.DAILY_BUDGET ?? await ask('  Daily Gemini request budget, a bit under your Flash-Lite quota [450]: ');
-  add('GEMINI_DAILY_BUDGET', budget || '450', 'config');
+  const budget = process.env.DAILY_BUDGET ?? await ask('  Daily AI request budget, to fit the CompactifAI plan [450]: ');
+  add('AI_DAILY_BUDGET', budget || '450', 'config');
 }
 
 if (generatedAdmin) {
