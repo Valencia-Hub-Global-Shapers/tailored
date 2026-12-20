@@ -9,6 +9,7 @@ import { RevealSheet } from '@/components/game/RevealSheet';
 import { SwipeCard } from '@/components/game/SwipeCard';
 import type { AnswerResponse, PublicItem, Reveal, StartResponse } from '@/components/game/types';
 import { format, useI18n } from '@/lib/client/I18n';
+import { useSimpleMode } from '@/lib/client/simple';
 import { ApiError, markSwipeHint, swipeHintSeen } from '@/lib/client/store';
 import { playerApi, useProfile } from '@/lib/client/useProfile';
 import type { Confidence, Guess, Mode } from '@/lib/domain';
@@ -28,6 +29,8 @@ export function Game({ mode }: { mode: Mode }) {
   const { locale, t } = useI18n();
   const profile = useProfile(locale);
   const reduce = useReducedMotion();
+  // Easy mode answers with the buttons only: an accidental drag never counts.
+  const simple = useSimpleMode();
 
   const [phase, setPhase] = useState<Phase>('loading');
   const [errorCode, setErrorCode] = useState('');
@@ -140,9 +143,16 @@ export function Game({ mode }: { mode: Mode }) {
   return (
     <div className="game">
       <div className="game-top">
-        <Link className="icon-btn" href={`/${locale}/play`} aria-label={t.game.quit}>
-          <Icon name="close" size={18} />
-        </Link>
+        {simple ? (
+          <Link className="btn btn-ghost quit-btn" href={`/${locale}/play`} aria-label={t.game.quit}>
+            <Icon name="close" size={18} />
+            {t.simple.quit}
+          </Link>
+        ) : (
+          <Link className="icon-btn" href={`/${locale}/play`} aria-label={t.game.quit}>
+            <Icon name="close" size={18} />
+          </Link>
+        )}
         {mode === 'streak' ? (
           <div className="streak-count">
             {t.game.streakLabel} <b>{results.filter(Boolean).length}</b>
@@ -159,6 +169,10 @@ export function Game({ mode }: { mode: Mode }) {
         )}
         <div className="game-score">{score} {t.common.points}</div>
       </div>
+
+      {simple && mode !== 'streak' && total && phase === 'playing' && (
+        <p className="progress-text">{format(t.simple.progress, { n: index + 1, total })}</p>
+      )}
 
       {run?.demo && phase === 'playing' && <p className="demo-note">{t.common.demo}</p>}
 
@@ -179,12 +193,12 @@ export function Game({ mode }: { mode: Mode }) {
                 key={current.id}
                 item={current}
                 reveal={reveal ? { kind: reveal.kind, sourceName: reveal.sourceName } : null}
-                locked={Boolean(reveal) || busy}
+                locked={Boolean(reveal) || busy || simple}
                 reduce={Boolean(reduce)}
                 onSwipe={(guess) => void submit(guess)}
               />
             </AnimatePresence>
-            {showHint && <p className="hint">{t.game.swipeHint}</p>}
+            {showHint && !simple && <p className="hint">{t.game.swipeHint}</p>}
           </div>
 
           <div className="controls">

@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/lib/client/I18n';
+import { useSimpleMode } from '@/lib/client/simple';
 import { LanguageSwitch } from './LanguageSwitch';
+import { SimpleToggle } from './SimpleToggle';
 import { Wordmark } from './Wordmark';
 import { Icon } from './Icon';
 
@@ -18,11 +20,13 @@ type NavItem = {
 /** Single source of truth for navigation: used by the header and the mobile tab bar. */
 function useNavItems(): NavItem[] {
   const { locale, t } = useI18n();
+  // Easy mode spells the destinations out ("My results" rather than "You").
+  const labels = useSimpleMode() ? t.simple.nav : t.nav;
   const base = `/${locale}`;
   return [
-    { href: `${base}/play`, label: t.nav.play, icon: 'play', match: [`${base}/play`] },
-    { href: `${base}/guide`, label: t.nav.guide, icon: 'book', match: [`${base}/guide`] },
-    { href: `${base}/me`, label: t.nav.me, icon: 'user', match: [`${base}/me`, `${base}/standing`] },
+    { href: `${base}/play`, label: labels.play, icon: 'play', match: [`${base}/play`] },
+    { href: `${base}/guide`, label: labels.guide, icon: 'book', match: [`${base}/guide`] },
+    { href: `${base}/me`, label: labels.me, icon: 'user', match: [`${base}/me`, `${base}/standing`] },
   ];
 }
 
@@ -57,6 +61,7 @@ export function Header({ tabs = true }: { tabs?: boolean }) {
             ))}
           </nav>
           <div className="header-actions">
+            <SimpleToggle />
             <LanguageSwitch />
           </div>
         </div>

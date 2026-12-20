@@ -7,6 +7,7 @@ import { useHydrated } from '@/lib/client/useProfile';
 import { COMPACT_MAX } from '@/components/LanguageSwitch';
 import { localeConfig } from '@/lib/locales';
 import { Icon } from '@/components/Icon';
+import { SimpleToggle } from '@/components/SimpleToggle';
 import { Wordmark } from '@/components/Wordmark';
 import { format, useI18n } from '@/lib/client/I18n';
 import {
@@ -117,11 +118,15 @@ function OnboardingForm({ initial }: { initial: LocalProfile | null }) {
     <div className="onb">
       <div className="onb-top">
         <Wordmark href={`/${locale}`} />
-        {index > 0 ? (
-          <button className="icon-btn" onClick={() => setStep(STEPS[index - 1])} aria-label={t.common.back}>
-            <Icon name="arrow" size={18} className="flip" />
-          </button>
-        ) : <span />}
+        <div className="header-actions">
+          <SimpleToggle />
+          {index > 0 && (
+            <button className="icon-btn" onClick={() => setStep(STEPS[index - 1])} aria-label={t.common.back}>
+              <Icon name="arrow" size={18} className="flip" />
+              <span className="simple-only">{t.common.back}</span>
+            </button>
+          )}
+        </div>
       </div>
       <div className="progress-bars" aria-hidden="true">
         {STEPS.map((s, i) => <span key={s} className={i <= index ? 'on' : ''} />)}

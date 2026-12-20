@@ -54,3 +54,16 @@ test('privacy page states the minimum age', async ({ page }) => {
   await page.goto('/es/privacy');
   await expect(page.getByText('mayores de 14 años')).toBeVisible();
 });
+
+test('large text mode enlarges the interface and is remembered', async ({ page }) => {
+  await page.goto('/es');
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-simple');
+  await page.getByRole('button', { name: 'Letra grande' }).click();
+  await expect(html).toHaveAttribute('data-simple', '');
+  await expect(page.locator('.tabbar')).toContainText('Mis resultados');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-simple', '');
+  await page.getByRole('button', { name: 'Letra grande' }).click();
+  await expect(html).not.toHaveAttribute('data-simple');
+});

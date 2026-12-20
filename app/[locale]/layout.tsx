@@ -7,6 +7,7 @@ import { localeConfig } from '@/lib/locales';
 import { getDict } from '@/lib/i18n';
 import { I18nProvider } from '@/lib/client/I18n';
 import { siteUrl } from '@/lib/site';
+import { SIMPLE_BOOT_SCRIPT } from '@/lib/simple';
 import '../globals.css';
 
 const newsreader = localFont({
@@ -76,7 +77,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} dir={localeConfig(locale).dir} className={`${newsreader.variable} ${workSans.variable}`}>
+    <html lang={locale} dir={localeConfig(locale).dir} className={`${newsreader.variable} ${workSans.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies easy mode before the first paint (see lib/simple.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SIMPLE_BOOT_SCRIPT }} />
+      </head>
       <body>
         <I18nProvider locale={locale} dict={getDict(locale)}>
           {children}

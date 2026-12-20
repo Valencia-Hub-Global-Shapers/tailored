@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/AppShell';
 import { YouTabs } from '@/components/YouTabs';
 import { Icon } from '@/components/Icon';
+import { SimplePanel } from '@/components/SimpleToggle';
 import { useI18n } from '@/lib/client/I18n';
 import {
   api, clearProfile, loadProfile, type LocalProfile,
@@ -134,6 +135,8 @@ function MeInner() {
           <Link className="btn btn-ghost" href={`/${locale}/start`}>{t.common.edit}</Link>
         </div>
       </section>
+
+      <SimplePanel />
 
       <section className="panel danger">
         <h3>{t.me.reset.title}</h3>

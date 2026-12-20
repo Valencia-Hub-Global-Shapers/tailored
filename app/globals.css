@@ -1764,3 +1764,195 @@ a.tech-pill:hover { border-color: var(--ink); border-left-color: var(--accent); 
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ---------- Easy mode switch (always available) ---------- */
+.simple-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.simple-toggle:hover { border-color: var(--ink); }
+.simple-glyph { font-family: var(--font-display); font-size: 17px; font-weight: 500; line-height: 1; }
+.simple-toggle[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.simple-only { display: none; }
+.progress-text { display: none; }
+
+/* =====================================================================
+   Easy mode (html[data-simple]).
+   For people less used to phones: bigger text and targets, stronger
+   contrast, labels in plain sentence case, nothing decorative that moves,
+   and no gestures needed. Every feature stays; only the presentation
+   changes. Kept last so it wins over the rules above.
+   ===================================================================== */
+:root[data-simple] {
+  --muted: var(--ink-soft);
+  --line: var(--line-strong);
+  scroll-behavior: auto;
+}
+:root[data-simple] body { font-size: 20px; line-height: 1.6; }
+:root[data-simple] .simple-only { display: inline; }
+:root[data-simple] :focus-visible { outline-width: 3px; }
+
+/* Small uppercase labels become plain, larger text. */
+:root[data-simple] :is(
+  .eyebrow, .hub-kicker, .news-meta, .reveal-label, .conf-label, .block h3,
+  .kv span, .pct-label, .field label, .onb-step-label, .streak-count,
+  .hero-pick-label, .hero-facts, .stat-cite, .guide-example-label, .footer-bottom
+) {
+  font-size: 16px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+:root[data-simple] .news-time { font-size: 16px; }
+
+/* Buttons and links: larger and easier to hit. */
+:root[data-simple] .btn { min-height: 58px; font-size: 18px; padding: 0 24px; }
+:root[data-simple] .btn-lg { min-height: 66px; font-size: 20px; }
+:root[data-simple] .link { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+:root[data-simple] .icon-btn {
+  width: auto; min-width: 52px; height: 52px; padding: 0 14px; gap: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; border-color: var(--line-strong); font-size: 17px; font-weight: 600;
+}
+
+/* Header and switch. */
+:root[data-simple] .site-header .wrap { height: 68px; }
+:root[data-simple] .site-header .wordmark { font-size: 24px; }
+:root[data-simple] .nav a { font-size: 18px; }
+:root[data-simple] .lang-switch a { padding: 11px 12px; font-size: 15px; }
+:root[data-simple] .simple-toggle { min-width: 52px; min-height: 44px; }
+:root[data-simple] .simple-glyph { font-size: 22px; }
+@media (max-width: 380px) {
+  :root[data-simple] .site-header .wordmark { font-size: 21px; }
+  :root[data-simple] .site-header .wrap { gap: 8px; }
+}
+
+/* Bottom bar: taller, bigger icons and words, an obvious current tab. */
+:root[data-simple] .tabbar { border-top: 2px solid var(--line-strong); background: var(--paper); }
+:root[data-simple] .tabbar a {
+  gap: 4px;
+  padding: 10px 4px 10px;
+  font-size: 16px;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-soft);
+}
+:root[data-simple] .tabbar svg { width: 30px; height: 30px; stroke-width: 2; }
+:root[data-simple] .tabbar a[aria-current='page'] {
+  background: var(--paper-2);
+  box-shadow: inset 0 4px 0 var(--accent);
+  color: var(--ink);
+}
+:root[data-simple] .has-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+@media (max-width: 899px) {
+  :root[data-simple] .site-footer { padding-bottom: calc(22px + 92px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) {
+  :root[data-simple] .has-tabbar { padding-bottom: 0; }
+}
+:root[data-simple] .you-tabs a { padding: 14px 10px; font-size: 18px; }
+
+/* Pages. */
+:root[data-simple] .page-lead { font-size: 21px; }
+:root[data-simple] .demo-note { font-size: 17px; }
+:root[data-simple] .panel h3 { font-size: 26px; }
+:root[data-simple] .panel p { font-size: 19px; }
+:root[data-simple] .panel .row { flex-wrap: wrap; }
+:root[data-simple] .simple-panel { border: 2px solid var(--ink); }
+:root[data-simple] .chip { font-size: 17px; padding: 8px 14px; }
+:root[data-simple] .player-line { flex-wrap: wrap; font-size: 18px; }
+
+/* Play hub. */
+:root[data-simple] .hub-mode { padding: 24px 22px; gap: 8px; border-width: 2px; }
+:root[data-simple] .hub-mode h2 { font-size: 34px; }
+:root[data-simple] .hub-mode p { font-size: 19px; }
+:root[data-simple] .hub-cta { font-size: 19px; text-decoration: underline; text-underline-offset: 4px; }
+:root[data-simple] .hub-status { font-size: 17px; }
+
+/* Onboarding. */
+:root[data-simple] .onb-top { height: 72px; }
+:root[data-simple] .progress-bars span { height: 6px; }
+:root[data-simple] .onb-help { font-size: 19px; }
+:root[data-simple] .option { min-height: 66px; font-size: 20px; border-width: 2px; }
+:root[data-simple] .option small { font-size: 16px; }
+:root[data-simple] .select,
+:root[data-simple] .input { min-height: 62px; font-size: 20px; border-width: 2px; }
+
+/* Game: buttons only, no swiping, plain progress. */
+:root[data-simple] .game-top { grid-template-columns: auto 1fr auto; height: 76px; }
+:root[data-simple] .quit-btn { min-height: 48px; padding: 0 16px; font-size: 17px; }
+:root[data-simple] .seg-progress span { height: 8px; border-radius: 4px; }
+:root[data-simple] .game-score { font-size: 18px; letter-spacing: 0; }
+:root[data-simple] .streak-count b { font-size: 34px; }
+:root[data-simple] .progress-text {
+  display: block;
+  margin: 2px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+:root[data-simple] :is(.swipe-tag, .hint) { display: none; }
+:root[data-simple] .card-wrap { touch-action: auto; }
+:root[data-simple] .news { padding: 24px 22px 22px; border-width: 2px; }
+:root[data-simple] .news-headline { font-size: clamp(1.85rem, 7.6vw, 2.5rem); line-height: 1.2; }
+:root[data-simple] .news-source { font-size: 17px; }
+:root[data-simple] .stamp { font-size: 16px; letter-spacing: 0.12em; }
+:root[data-simple] .controls { gap: 16px; }
+:root[data-simple] .conf-label { font-size: 18px; color: var(--ink); }
+:root[data-simple] .segmented { border-width: 2px; }
+:root[data-simple] .segmented button { min-height: 58px; font-size: 17px; line-height: 1.2; padding: 4px 6px; }
+:root[data-simple] .verdict-btns { gap: 12px; }
+:root[data-simple] .verdict { min-height: 84px; font-size: 26px; border-width: 3px; }
+
+/* Answer sheet. */
+:root[data-simple] .verdict-line { flex-wrap: wrap; }
+:root[data-simple] .verdict-line h2 { font-size: clamp(2rem, 8vw, 2.6rem); }
+:root[data-simple] .pts { font-size: 18px; }
+:root[data-simple] .technique-name { font-size: 28px; }
+:root[data-simple] .reveal-block p,
+:root[data-simple] .tells li { font-size: 19px; }
+:root[data-simple] .tells li::before { margin-top: 12px; width: 8px; height: 8px; }
+:root[data-simple] .sheet { max-height: 92dvh; }
+:root[data-simple] .gen-steps li { font-size: 19px; }
+
+/* Results, record and standing. */
+:root[data-simple] .grid-row span { width: 42px; height: 42px; font-size: 15px; }
+:root[data-simple] .kv b { font-size: 40px; }
+:root[data-simple] .block-help { font-size: 18px; }
+:root[data-simple] .calib-row { grid-template-columns: 1fr 1fr 56px; font-size: 18px; }
+:root[data-simple] .bar { height: 12px; border-radius: 6px; }
+:root[data-simple] .tech-pill b { font-size: 23px; }
+:root[data-simple] .tech-pill span { font-size: 18px; }
+:root[data-simple] .tech-bar-head { font-size: 18px; }
+:root[data-simple] .pct-caption { font-size: 18px; }
+:root[data-simple] .pct-players { font-size: 16px; }
+:root[data-simple] .metric-head h2 { font-size: 30px; }
+:root[data-simple] .share-row .btn { font-size: 17px; padding: 0 12px; }
+
+/* Landing and guide: no moving decoration, larger reading text. */
+:root[data-simple] :is(.ticker, .stack) { display: none; }
+:root[data-simple] .hero-lead { font-size: 21px; }
+:root[data-simple] .pick { min-height: 76px; border-width: 2px; }
+:root[data-simple] .pick-name { font-size: 25px; }
+:root[data-simple] .pick-text { font-size: 18px; }
+:root[data-simple] .section-head p,
+:root[data-simple] .guide-lead { font-size: 21px; }
+:root[data-simple] :is(.step p, .stat-text, .rule-item p, .mode p, .guide-text p, .guide-action p) { font-size: 19px; }
+:root[data-simple] .guide-short { font-size: 23px; }
+:root[data-simple] .guide-jump a { font-size: 17px; padding: 10px 14px; }
+:root[data-simple] .site-footer { font-size: 17px; }
+:root[data-simple] .footer-links { gap: 14px 26px; }

@@ -15,6 +15,15 @@ export const es: Dict = {
     language: 'Idioma',
     menu: 'Menú',
   },
+  simple: {
+    title: 'Letra grande',
+    text: 'Letra y botones más grandes, una pantalla más clara y sin tener que deslizar: respondes con los botones Real y Bulo. Todo lo demás funciona igual.',
+    enable: 'Activar letra grande',
+    disable: 'Desactivar letra grande',
+    quit: 'Salir',
+    progress: 'Titular {n} de {total}',
+    nav: { play: 'Jugar', guide: 'Aprender', me: 'Mis resultados' },
+  },
   common: {
     real: 'Real',
     fake: 'Bulo',

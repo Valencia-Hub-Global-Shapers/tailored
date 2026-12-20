@@ -13,6 +13,15 @@ export const en = {
     language: 'Language',
     menu: 'Menu',
   },
+  simple: {
+    title: 'Large text',
+    text: 'Bigger text and buttons, a clearer screen and no swiping: you answer with the Real and Fake buttons. Everything else works the same.',
+    enable: 'Turn on large text',
+    disable: 'Turn off large text',
+    quit: 'Exit',
+    progress: 'Headline {n} of {total}',
+    nav: { play: 'Play', guide: 'Learn', me: 'My results' },
+  },
   common: {
     real: 'Real',
     fake: 'Fake',
